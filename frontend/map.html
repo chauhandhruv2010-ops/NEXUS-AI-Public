@@ -1,0 +1,756 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#101a29">
+    <title>NEXUS AI | Signal Map</title>
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+    <style>
+        .map-page {
+            max-width: 1450px;
+            margin: auto;
+            padding: 45px 5%;
+        }
+
+        .map-heading { margin-bottom: 28px; }
+        .map-heading h1 { font-size: 38px; margin: 12px 0; }
+        .map-heading p, .map-status { color: var(--muted); }
+
+        .map-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 260px;
+            gap: 22px;
+        }
+
+        #nexus-map {
+            height: 550px;
+            width: 100%;
+            border-radius: 18px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+            background: #101a29;
+            z-index: 1;
+        }
+
+        .map-legend {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 25px;
+        }
+
+        .map-legend h3 { margin-bottom: 25px; }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 19px 0;
+            color: var(--white);
+            font-size: 14px;
+        }
+
+        .legend-dot {
+            width: 13px;
+            height: 13px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .blue { background: #318BFF; }
+        .orange { background: #F59E0B; }
+        .green { background: #22C55E; }
+        .purple { background: #A78BFA; }
+        .brown { background: #795548; }
+
+        .map-note {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.7;
+            margin-top: 30px;
+        }
+
+        .map-status {
+            margin-top: 18px;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .leaflet-popup-content-wrapper,
+        .leaflet-popup-tip {
+            background: #101a29;
+            color: #f2f6fc;
+        }
+
+        .leaflet-popup-content {
+            line-height: 1.6;
+            min-width: 150px;
+        }
+
+        .popup-title {
+            font-weight: 700;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .popup-detail {
+            color: #c5d0df;
+            font-size: 12px;
+            margin: 3px 0;
+        }
+
+        .popup-count {
+            color: #7dd3fc;
+            font-size: 12px;
+            margin-top: 7px;
+        }
+
+        @media(max-width: 800px) {
+            .map-layout { grid-template-columns: 1fr; }
+            #nexus-map { height: 400px; }
+            .map-heading h1 { font-size: 30px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="topbar">
+    <a href="index.html" class="brand">
+        <span class="brand-mark">N</span>
+        <span>NEXUS <strong>AI</strong></span>
+    </a>
+
+    <nav>
+        <a href="index.html#dashboard">Dashboard</a>
+        <a href="index.html#intelligence">Intelligence</a>
+        <a href="map.html">Signal Map</a>
+        <a href="index.html#report">Report an Issue</a>
+        <a href="insights.html">Community Insights</a>
+    </nav>
+
+    <a href="index.html" class="nav-action">← Dashboard</a>
+</header>
+
+<main class="map-page">
+
+    <section class="map-heading">
+        <span class="eyebrow">NEXUS GEOSPATIAL INTELLIGENCE</span>
+        <h1>Community Signal Map</h1>
+        <p>
+            Explore community-reported environmental issues
+            across locations worldwide.
+        </p>
+    </section>
+
+    <section class="map-layout">
+
+        <div>
+            <div id="nexus-map"></div>
+
+            <p class="map-status" id="map-status">
+                Connecting to NEXUS intelligence...
+            </p>
+        </div>
+
+        <aside class="map-legend">
+            <h3>Map Legend</h3>
+
+            <div class="legend-item">
+                <span class="legend-dot blue"></span>
+                <span>Waterlogging</span>
+            </div>
+
+            <div class="legend-item">
+                <span class="legend-dot orange"></span>
+                <span>Extreme Heat</span>
+            </div>
+
+            <div class="legend-item">
+                <span class="legend-dot green"></span>
+                <span>Waste</span>
+            </div>
+
+            <div class="legend-item">
+                <span class="legend-dot purple"></span>
+                <span>Air Pollution</span>
+            </div>
+
+            <div class="legend-item">
+                <span class="legend-dot brown"></span>
+                <span>Other / Custom Issues</span>
+            </div>
+
+            <p class="map-note">
+                Markers represent approximate report locations.
+                Reports are community submissions and are not
+                independently verified.
+
+                <br><br>
+                Global location search is supported through
+                OpenStreetMap Nominatim.
+            </p>
+        </aside>
+
+    </section>
+</main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+"use strict";
+
+/* API CONFIGURATION */
+
+const API = (
+    location.hostname === "localhost" ||
+    location.hostname === "127.0.0.1"
+)
+    ? "http://127.0.0.1:8000"
+    : "https://nexus-ai-backend-m9j3.onrender.com";
+
+
+/* MAP INITIALIZATION */
+
+const map = L.map("nexus-map", {
+    zoomControl: true,
+    worldCopyJump: true
+}).setView([22.5, 79], 3);
+
+L.tileLayer(
+    "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+    {
+        attribution: "&copy; OpenStreetMap contributors",
+        maxZoom: 19
+    }
+).addTo(map);
+
+const markerLayer = L.featureGroup().addTo(map);
+
+
+/* ISSUE COLORS */
+
+const COLORS = {
+    waterlogging: "#318BFF",
+    flooding: "#318BFF",
+    "extreme heat": "#F59E0B",
+    heat: "#F59E0B",
+    waste: "#22C55E",
+    "waste accumulation": "#22C55E",
+    garbage: "#22C55E",
+    litter: "#22C55E",
+    "air pollution": "#A78BFA"
+};
+
+function normalizeIssue(issue) {
+    return String(issue || "")
+        .trim()
+        .toLowerCase()
+        .replace(/\s+/g, " ");
+}
+
+
+/* ISSUE CLASSIFICATION */
+
+function getIssueDetails(report) {
+
+    const originalIssue = String(
+        report.issue || "Unknown"
+    ).trim();
+
+    const originalKey = normalizeIssue(originalIssue);
+
+    const customIssue = String(
+        report.custom_issue ||
+        report.customIssue ||
+        ""
+    ).trim();
+
+    const isOtherCategory = [
+        "other",
+        "other / report a different issue",
+        "other/custom",
+        "custom"
+    ].includes(originalKey);
+
+    /*
+       Other / Custom = DARK BROWN
+       Even if custom label contains "Waste".
+    */
+
+    if (isOtherCategory) {
+        return {
+            issue: customIssue || "Other / Custom Issue",
+            key: "other-custom",
+            color: "#795548",
+            custom: true
+        };
+    }
+
+    const issue = originalIssue;
+    const key = normalizeIssue(issue);
+
+    const isWaste = [
+        "waste",
+        "waste accumulation",
+        "garbage",
+        "litter"
+    ].includes(key);
+
+    const isWaterlogging = [
+        "waterlogging",
+        "flooding"
+    ].includes(key);
+
+    const isHeat = [
+        "extreme heat",
+        "heat"
+    ].includes(key);
+
+    const isAirPollution = key === "air pollution";
+
+    let color = "#795548";
+
+    if (isWaste) {
+        color = "#22C55E";
+    } else if (isWaterlogging) {
+        color = "#318BFF";
+    } else if (isHeat) {
+        color = "#F59E0B";
+    } else if (isAirPollution) {
+        color = "#A78BFA";
+    }
+
+    return {
+        issue,
+        key,
+        color,
+        custom: !(
+            isWaste ||
+            isWaterlogging ||
+            isHeat ||
+            isAirPollution
+        )
+    };
+}
+
+
+/* COORDINATE VALIDATION */
+
+function validCoordinates(lat, lon) {
+
+    const latitude = Number(lat);
+    const longitude = Number(lon);
+
+    if (
+        !Number.isFinite(latitude) ||
+        !Number.isFinite(longitude)
+    ) {
+        return false;
+    }
+
+    if (latitude < -90 || latitude > 90) return false;
+    if (longitude < -180 || longitude > 180) return false;
+
+    return true;
+}
+
+
+function getReportCoordinates(report) {
+
+    const candidates = [
+        [report.latitude, report.longitude],
+        [report.lat, report.lon],
+        [report.lat, report.lng],
+        [report.location_latitude, report.location_longitude],
+        [report.location_lat, report.location_lon],
+        [report.coordinates?.lat, report.coordinates?.lon],
+        [report.coordinates?.latitude, report.coordinates?.longitude]
+    ];
+
+    for (const candidate of candidates) {
+
+        if (validCoordinates(candidate[0], candidate[1])) {
+            return [
+                Number(candidate[0]),
+                Number(candidate[1])
+            ];
+        }
+    }
+
+    if (
+        Array.isArray(report.coordinates) &&
+        report.coordinates.length >= 2
+    ) {
+        const first = Number(report.coordinates[0]);
+        const second = Number(report.coordinates[1]);
+
+        if (validCoordinates(first, second)) {
+            return [first, second];
+        }
+    }
+
+    return null;
+}
+
+
+/* GLOBAL GEOCODING CACHE */
+
+const CACHE_KEY = "nexus_global_location_cache_v2";
+
+function readLocationCache() {
+
+    try {
+        return JSON.parse(
+            localStorage.getItem(CACHE_KEY) || "{}"
+        );
+    } catch {
+        return {};
+    }
+}
+
+function getCachedLocation(location) {
+
+    const cache = readLocationCache();
+
+    const key = String(location || "")
+        .trim()
+        .toLowerCase();
+
+    const coordinates = cache[key];
+
+    if (
+        Array.isArray(coordinates) &&
+        validCoordinates(coordinates[0], coordinates[1])
+    ) {
+        return coordinates.map(Number);
+    }
+
+    return null;
+}
+
+function saveCachedLocation(location, coordinates) {
+
+    try {
+
+        const cache = readLocationCache();
+
+        const key = String(location || "")
+            .trim()
+            .toLowerCase();
+
+        cache[key] = coordinates;
+
+        localStorage.setItem(
+            CACHE_KEY,
+            JSON.stringify(cache)
+        );
+
+    } catch (error) {
+        console.warn("Location cache unavailable:", error);
+    }
+}
+
+
+/* GLOBAL LOCATION SEARCH */
+
+function wait(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+let lastGeocodeRequest = 0;
+
+async function getCoordinates(location) {
+
+    const cleanedLocation = String(location || "").trim();
+
+    if (!cleanedLocation) return null;
+
+    const cached = getCachedLocation(cleanedLocation);
+
+    if (cached) return cached;
+
+    const elapsed = Date.now() - lastGeocodeRequest;
+
+    if (elapsed < 1100) {
+        await wait(1100 - elapsed);
+    }
+
+    const url = new URL(
+        "https://nominatim.openstreetmap.org/search"
+    );
+
+    url.search = new URLSearchParams({
+        format: "jsonv2",
+        q: cleanedLocation,
+        limit: "1",
+        addressdetails: "1"
+    });
+
+    lastGeocodeRequest = Date.now();
+
+    try {
+
+        const response = await fetch(url.toString(), {
+            headers: {
+                "Accept": "application/json"
+            }
+        });
+
+        if (!response.ok) {
+            throw new Error(
+                "Location search returned " + response.status
+            );
+        }
+
+        const results = await response.json();
+
+        if (!Array.isArray(results) || results.length === 0) {
+            return null;
+        }
+
+        const latitude = Number(results[0].lat);
+        const longitude = Number(results[0].lon);
+
+        if (!validCoordinates(latitude, longitude)) {
+            return null;
+        }
+
+        const coordinates = [latitude, longitude];
+
+        saveCachedLocation(cleanedLocation, coordinates);
+
+        return coordinates;
+
+    } catch (error) {
+
+        console.error(
+            "Global geocoding error:",
+            cleanedLocation,
+            error
+        );
+
+        return null;
+    }
+}
+
+
+/* SAFE POPUP CREATION */
+
+function createPopup(item) {
+
+    const container = document.createElement("div");
+
+    const title = document.createElement("div");
+    title.className = "popup-title";
+    title.textContent = item.issue;
+
+    const location = document.createElement("p");
+    location.className = "popup-detail";
+    location.textContent = item.location;
+
+    const count = document.createElement("p");
+    count.className = "popup-count";
+    count.textContent = item.count + " report(s)";
+
+    container.append(title, location, count);
+
+    return container;
+}
+
+
+/* REPORT GROUPING */
+
+function groupReports(reports) {
+
+    const grouped = new Map();
+
+    for (const report of reports) {
+
+        const location = String(
+            report.location || ""
+        ).trim();
+
+        if (!location) continue;
+
+        const issueDetails = getIssueDetails(report);
+
+        const key = (
+            issueDetails.key + "|" +
+            location.toLowerCase()
+        );
+
+        if (!grouped.has(key)) {
+
+            grouped.set(key, {
+                issue: issueDetails.issue,
+                issueKey: issueDetails.key,
+                color: issueDetails.color,
+                custom: issueDetails.custom,
+                location,
+                count: 0,
+                coordinates: null
+            });
+        }
+
+        const item = grouped.get(key);
+
+        item.count++;
+
+        if (!item.coordinates) {
+            item.coordinates = getReportCoordinates(report);
+        }
+    }
+
+    return Array.from(grouped.values());
+}
+
+
+/* LOAD AND DISPLAY MAP REPORTS */
+
+async function loadMapReports() {
+
+    const status = document.getElementById("map-status");
+
+    status.textContent = "Loading community signals...";
+
+    markerLayer.clearLayers();
+
+    try {
+
+        const response = await fetch(
+            API + "/api/reports",
+            {
+                method: "GET",
+                headers: {
+                    "Accept": "application/json"
+                }
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error(
+                "Backend returned HTTP " + response.status
+            );
+        }
+
+        const result = await response.json();
+
+        const reports = Array.isArray(result)
+            ? result
+            : Array.isArray(result.reports)
+                ? result.reports
+                : [];
+
+        if (reports.length === 0) {
+
+            status.textContent =
+                "No community reports available yet.";
+
+            map.setView([22.5, 79], 3);
+
+            return;
+        }
+
+        const items = groupReports(reports);
+
+        let plotted = 0;
+        let unlocated = 0;
+
+        const bounds = [];
+
+        for (const item of items) {
+
+            status.textContent =
+                "Locating " + item.location + "...";
+
+            let coordinates = item.coordinates;
+
+            if (!coordinates) {
+                coordinates = await getCoordinates(item.location);
+            }
+
+            if (!coordinates) {
+
+                unlocated++;
+
+                console.warn(
+                    "Could not locate report:",
+                    item.location
+                );
+
+                continue;
+            }
+
+            const marker = L.circleMarker(
+                coordinates,
+                {
+                    radius: 11,
+                    color: item.color,
+                    fillColor: item.color,
+                    fillOpacity: 0.9,
+                    weight: 2
+                }
+            );
+
+            marker.bindPopup(createPopup(item));
+
+            marker.addTo(markerLayer);
+
+            bounds.push(coordinates);
+
+            plotted++;
+        }
+
+        if (bounds.length > 0) {
+
+            map.fitBounds(
+                markerLayer.getBounds(),
+                {
+                    padding: [55, 55],
+                    maxZoom: 7
+                }
+            );
+
+        } else {
+            map.setView([22.5, 79], 3);
+        }
+
+        setTimeout(() => {
+            map.invalidateSize();
+        }, 150);
+
+        status.textContent =
+            plotted + " issue-location markers displayed · " +
+            reports.length + " total reports" +
+            (
+                unlocated > 0
+                    ? " · " + unlocated +
+                      " location group(s) could not be located"
+                    : ""
+            );
+
+    } catch (error) {
+
+        console.error("NEXUS map error:", error);
+
+        status.textContent =
+            "Unable to load reports: " + error.message +
+            ". Please check the backend connection.";
+    }
+}
+
+
+/* START MAP */
+
+loadMapReports();
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,592 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#070B18">
+<meta name="description" content="NEXUS AI — Secure Admin Verification Centre">
+<title>Admin Centre | NEXUS AI</title>
+<link rel="stylesheet" href="style.css">
+
+<style>
+:root {
+  --admin-bg:#070b18;
+  --admin-panel:#10182a;
+  --admin-border:rgba(148,163,184,.17);
+  --admin-text:#e8eefc;
+  --admin-muted:#91a0b9;
+  --admin-cyan:#54d8ed;
+  --admin-violet:#a78bfa;
+  --admin-green:#34d399;
+  --admin-red:#fb7185;
+  --admin-amber:#fbbf24;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--admin-bg);color:var(--admin-text);
+  font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;
+}
+.admin-shell{width:min(1120px,calc(100% - 36px));margin:48px auto 80px}
+.admin-heading{margin-bottom:28px}
+.admin-eyebrow{color:var(--admin-cyan);font-size:12px;letter-spacing:2px;font-weight:800}
+.admin-heading h1{font-size:clamp(30px,5vw,46px);margin:10px 0}
+.admin-heading p{color:var(--admin-muted);line-height:1.7;max-width:700px}
+.admin-panel{
+  background:linear-gradient(145deg,rgba(19,30,52,.96),rgba(11,17,32,.98));
+  border:1px solid var(--admin-border);border-radius:20px;
+  padding:clamp(18px,3vw,30px);margin:20px 0;
+  box-shadow:0 18px 60px rgba(0,0,0,.18);
+}
+.admin-panel h2{font-size:21px;margin:0 0 8px}
+.admin-muted{color:var(--admin-muted);font-size:13px;line-height:1.6}
+.admin-auth-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.admin-input,.admin-select{
+  min-width:0;background:#080f20;color:var(--admin-text);
+  border:1px solid var(--admin-border);border-radius:10px;
+  padding:12px 14px;font:inherit;outline:none;
+}
+.admin-input{flex:1}
+.admin-input:focus,.admin-select:focus{border-color:var(--admin-cyan)}
+.admin-button{
+  border:1px solid rgba(84,216,237,.35);border-radius:10px;
+  padding:11px 16px;background:rgba(84,216,237,.12);
+  color:#baf5ff;font-weight:750;cursor:pointer;
+  transition:.2s;
+}
+.admin-button:hover{background:rgba(84,216,237,.22);transform:translateY(-1px)}
+.admin-button.secondary{border-color:var(--admin-border);background:#172238;color:var(--admin-text)}
+.admin-button:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.admin-message{margin-top:14px;font-size:13px;line-height:1.6}
+.admin-message.success{color:var(--admin-green)}
+.admin-message.error{color:var(--admin-red)}
+.admin-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.admin-count{color:var(--admin-cyan);font-weight:800}
+.admin-queue{display:grid;gap:15px;margin-top:20px}
+.admin-report{
+  border:1px solid var(--admin-border);border-radius:15px;
+  background:rgba(5,12,26,.55);padding:18px;
+}
+.admin-report-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.admin-report-id{font-size:11px;letter-spacing:1px;color:var(--admin-cyan);font-weight:800}
+.admin-report h3{font-size:18px;margin:14px 0 8px}
+.admin-meta{font-size:12px;color:var(--admin-muted);line-height:1.7;margin:5px 0}
+.admin-description{font-size:14px;line-height:1.65;color:#d3dced;white-space:pre-wrap}
+.admin-status{
+  display:inline-flex;border:1px solid var(--admin-border);
+  border-radius:30px;padding:5px 10px;font-size:11px;font-weight:800;
+}
+.status-pending{color:var(--admin-amber)}
+.status-reviewed,.status-verified{color:var(--admin-green)}
+.status-follow-up{color:var(--admin-red)}
+.status-rejected{color:#c4b5fd}
+.admin-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+.admin-actions .admin-select{flex:1;min-width:145px}
+.admin-actions .admin-input{flex:2;min-width:180px}
+.admin-evidence{display:block;max-width:100%;max-height:420px;margin-top:14px;border-radius:12px;border:1px solid var(--admin-border)}
+.admin-history{margin-top:15px;padding:14px;border-radius:12px;background:rgba(20,31,52,.7);border:1px solid var(--admin-border)}
+.admin-history-row{padding:10px 0;border-bottom:1px solid var(--admin-border)}
+.admin-history-row:last-child{border-bottom:0}
+.admin-history-row strong{font-size:13px}
+.admin-history-row p{margin:6px 0 0;color:var(--admin-muted);font-size:12px;line-height:1.6}
+.admin-empty{padding:25px;text-align:center;color:var(--admin-muted);border:1px dashed var(--admin-border);border-radius:12px}
+[hidden]{display:none!important}
+@media(max-width:600px){
+  .admin-shell{width:calc(100% - 24px);margin-top:30px}
+  .admin-panel{padding:16px}
+  .admin-actions{flex-direction:column}
+  .admin-actions>*{width:100%}
+}
+</style>
+</head>
+
+<body>
+<header class="topbar">
+  <a href="index.html" class="brand">NEXUS AI</a>
+  <nav>
+    <a href="index.html">Dashboard</a>
+    <a href="map.html">Signal Map</a>
+    <a href="insights.html">Community Insights</a>
+    <a href="climate-hub.html">Climate Hub</a>
+    <a href="carbon-intelligence.html">Carbon Intelligence</a>
+    <a href="road-detection.html">Road Detection</a>
+  </nav>
+  <a href="index.html" class="nav-action">Back to Platform ↗</a>
+</header>
+
+<main class="admin-shell">
+  <section class="admin-heading">
+    <div class="admin-eyebrow">NEXUS AI · RESTRICTED ACCESS</div>
+    <h1>Verification Centre</h1>
+    <p>Review community-submitted environmental signals, verify evidence, update report statuses and inspect the review history.</p>
+  </section>
+
+  <section class="admin-panel">
+    <h2>Reviewer Authentication</h2>
+    <p class="admin-muted">Enter your authorised reviewer token to access the private verification workspace.</p>
+    <div class="admin-auth-row">
+      <input id="adminToken" class="admin-input" type="password" autocomplete="current-password" placeholder="Enter reviewer access token">
+      <button id="adminLoginBtn" class="admin-button" type="button">Unlock Access</button>
+      <button id="adminLogoutBtn" class="admin-button secondary" type="button" hidden>Lock Session</button>
+    </div>
+    <p id="adminMessage" class="admin-message" role="status" aria-live="polite"></p>
+  </section>
+
+  <section id="adminWorkspace" class="admin-panel" hidden>
+    <div class="admin-toolbar">
+      <div>
+        <h2>Verification Queue</h2>
+        <p class="admin-muted">Reports awaiting review or requiring follow-up.</p>
+      </div>
+      <div>
+        <span id="queueCount" class="admin-count">0 reports</span>
+        <button id="queueRefreshBtn" class="admin-button secondary" type="button">Refresh Queue ↻</button>
+      </div>
+    </div>
+    <div id="adminQueue" class="admin-queue">
+      <div class="admin-empty">Loading verification queue...</div>
+    </div>
+  </section>
+</main>
+
+<script>
+"use strict";
+
+const API = (() => {
+  const host = window.location.hostname;
+  const local = host === "localhost" || host === "127.0.0.1";
+  return local
+    ? "http://127.0.0.1:8000"
+    : "https://nexus-ai-backend-m9j3.onrender.com";
+})();
+
+const ADMIN_SESSION_KEY = "nexusAdminToken";
+const $ = id => document.getElementById(id);
+
+let adminToken = "";
+let adminUnlocked = false;
+let activeEvidenceUrls = [];
+
+function setMessage(element, message, type = "") {
+  element.textContent = message;
+  element.className = `admin-message ${type}`;
+}
+
+function makeElement(tag, className = "", text = "") {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  if (text !== "") element.textContent = text;
+  return element;
+}
+
+function safeDate(value) {
+  if (!value) return "Date unavailable";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? "Date unavailable"
+    : date.toLocaleString();
+}
+
+function normaliseStatus(status) {
+  const value = String(status || "Pending").trim().toLowerCase();
+  const statuses = {
+    "pending": "Pending",
+    "reviewed": "Reviewed",
+    "needs follow-up": "Needs follow-up",
+    "needs_follow_up": "Needs follow-up",
+    "verified": "Verified",
+    "rejected": "Rejected"
+  };
+  return statuses[value] || "Pending";
+}
+
+function statusBadge(status) {
+  const normalised = normaliseStatus(status);
+  let className = "status-pending";
+  if (normalised === "Reviewed" || normalised === "Verified") {
+    className = "status-reviewed";
+  } else if (normalised === "Needs follow-up") {
+    className = "status-follow-up";
+  } else if (normalised === "Rejected") {
+    className = "status-rejected";
+  }
+  return makeElement("span", `admin-status ${className}`, normalised);
+}
+
+function getAdminHeaders(extra = {}) {
+  return {
+    ...extra,
+    "X-Admin-Token": adminToken
+  };
+}
+
+async function apiRequest(path, options = {}) {
+  const response = await fetch(`${API}${path}`, options);
+  let data = {};
+  try {
+    data = await response.json();
+  } catch (error) {
+    data = {};
+  }
+  if (!response.ok) {
+    const detail = data.detail || data.message || `Request failed (${response.status})`;
+    throw new Error(typeof detail === "string" ? detail : JSON.stringify(detail));
+  }
+  return data;
+}
+
+function revokeEvidenceUrls() {
+  activeEvidenceUrls.forEach(url => URL.revokeObjectURL(url));
+  activeEvidenceUrls = [];
+}
+
+function lockAdmin(message = "") {
+  adminUnlocked = false;
+  adminToken = "";
+  sessionStorage.removeItem(ADMIN_SESSION_KEY);
+  revokeEvidenceUrls();
+
+  $("adminWorkspace").hidden = true;
+  $("adminLogoutBtn").hidden = true;
+  $("adminLoginBtn").hidden = false;
+  $("adminToken").value = "";
+
+  if (message) setMessage($("adminMessage"), message, "error");
+}
+
+async function unlockAdmin() {
+  const enteredToken = $("adminToken").value.trim();
+  if (!enteredToken) {
+    setMessage($("adminMessage"), "Enter your reviewer token first.", "error");
+    return;
+  }
+
+  const button = $("adminLoginBtn");
+  button.disabled = true;
+  button.textContent = "Verifying...";
+
+  adminToken = enteredToken;
+
+  try {
+    await apiRequest("/api/verification/queue?limit=1", {
+      method: "GET",
+      headers: getAdminHeaders()
+    });
+
+    adminUnlocked = true;
+    sessionStorage.setItem(ADMIN_SESSION_KEY, adminToken);
+    $("adminWorkspace").hidden = false;
+    $("adminLogoutBtn").hidden = false;
+    $("adminLoginBtn").hidden = true;
+    $("adminToken").value = "";
+
+    setMessage($("adminMessage"), "Reviewer access verified. Secure session active.", "success");
+    await loadVerificationQueue();
+  } catch (error) {
+    adminUnlocked = false;
+    adminToken = "";
+    sessionStorage.removeItem(ADMIN_SESSION_KEY);
+    setMessage($("adminMessage"), `Authentication failed: ${error.message}`, "error");
+  } finally {
+    button.disabled = false;
+    button.textContent = "Unlock Access";
+  }
+}
+
+function loadAdminSession() {
+  const savedToken = sessionStorage.getItem(ADMIN_SESSION_KEY);
+  if (savedToken) {
+    adminToken = savedToken;
+    $("adminToken").value = savedToken;
+    unlockAdmin();
+  }
+}
+
+async function loadVerificationQueue() {
+  if (!adminUnlocked || !adminToken) return;
+
+  const container = $("adminQueue");
+  container.replaceChildren(makeElement("div", "admin-empty", "Loading verification queue..."));
+
+  try {
+    const data = await apiRequest("/api/verification/queue?limit=200", {
+      method: "GET",
+      headers: getAdminHeaders()
+    });
+
+    const reports = Array.isArray(data)
+      ? data
+      : Array.isArray(data.reports)
+        ? data.reports
+        : Array.isArray(data.items)
+          ? data.items
+          : [];
+
+    $("queueCount").textContent = `${reports.length} reports`;
+    renderVerificationQueue(reports);
+  } catch (error) {
+    if (/401|403|unauthor|token/i.test(error.message)) {
+      lockAdmin("Reviewer session expired. Please unlock access again.");
+      return;
+    }
+    container.replaceChildren(
+      makeElement("div", "admin-empty", `Could not load verification queue: ${error.message}`)
+    );
+  }
+}
+
+function renderVerificationQueue(reports) {
+  const container = $("adminQueue");
+  container.replaceChildren();
+
+  if (!reports.length) {
+    container.append(makeElement(
+      "div",
+      "admin-empty",
+      "The verification queue is clear. No Pending or Needs follow-up reports were returned."
+    ));
+    return;
+  }
+
+  reports.forEach(report => {
+    const card = makeElement("article", "admin-report");
+    const top = makeElement("div", "admin-report-top");
+
+    top.append(
+      makeElement("span", "admin-report-id", `REPORT #${report.id ?? "—"}`),
+      statusBadge(report.review_status)
+    );
+
+    card.append(
+      top,
+      makeElement("h3", "", report.issue || "Unknown issue"),
+      makeElement("p", "admin-meta", `⌖ ${report.location || "Unknown location"}`),
+      makeElement("p", "admin-meta", `Submitted: ${safeDate(report.submitted_at)}`)
+    );
+
+    card.append(makeElement(
+      "p",
+      "admin-description",
+      report.description || "No description provided."
+    ));
+
+    if (report.image_path || report.image_url) {
+      card.append(makeElement(
+        "p",
+        "admin-meta",
+        "Private photo evidence is available to authorised reviewers."
+      ));
+
+      const evidenceButton = makeElement("button", "admin-button secondary", "View Private Evidence");
+      evidenceButton.type = "button";
+      evidenceButton.addEventListener("click", () => viewPrivateEvidence(report.id, card));
+      card.append(evidenceButton);
+    }
+
+    const actions = makeElement("div", "admin-actions");
+    const statusSelect = document.createElement("select");
+    statusSelect.className = "admin-select";
+    statusSelect.setAttribute("aria-label", `New status for report ${report.id}`);
+
+    ["Pending", "Reviewed", "Needs follow-up", "Verified", "Rejected"].forEach(status => {
+      const option = document.createElement("option");
+      option.value = status;
+      option.textContent = status;
+      if (normaliseStatus(report.review_status) === status) option.selected = true;
+      statusSelect.append(option);
+    });
+
+    const noteInput = document.createElement("input");
+    noteInput.className = "admin-input";
+    noteInput.type = "text";
+    noteInput.maxLength = 1000;
+    noteInput.placeholder = "Optional reviewer note";
+
+    const saveButton = makeElement("button", "admin-button", "Save Review");
+    saveButton.type = "button";
+    saveButton.addEventListener("click", () => {
+      updateReportStatus(report.id, statusSelect.value, noteInput.value, saveButton);
+    });
+
+    const historyButton = makeElement("button", "admin-button secondary", "View History");
+    historyButton.type = "button";
+    historyButton.addEventListener("click", () => loadReportHistory(report.id, card));
+
+    actions.append(statusSelect, noteInput, saveButton, historyButton);
+    card.append(actions);
+
+    const historyContainer = makeElement("div", "admin-history");
+    historyContainer.hidden = true;
+    historyContainer.id = `history-${report.id}`;
+    card.append(historyContainer);
+
+    container.append(card);
+  });
+}
+
+async function updateReportStatus(reportId, reviewStatus, note, button) {
+  if (!adminUnlocked || !adminToken) {
+    lockAdmin("Reviewer session has expired. Unlock again.");
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Saving...";
+
+  try {
+    const result = await apiRequest(
+      `/api/reports/${encodeURIComponent(reportId)}/status`,
+      {
+        method: "PATCH",
+        headers: getAdminHeaders({"Content-Type": "application/json"}),
+        body: JSON.stringify({
+          review_status: reviewStatus,
+          note: note.trim()
+        })
+      }
+    );
+
+    let message = result.message || `Report #${reportId} updated to ${reviewStatus}.`;
+
+    if (result.email_status === "sent") {
+      message += " Reporter notification sent.";
+    } else if (result.email_status === "not_configured") {
+      message += " Email notifications are not configured.";
+    } else if (result.email_status === "failed") {
+      message += " Status saved, but reporter notification failed.";
+    }
+
+    setMessage($("adminMessage"), message, "success");
+    await loadVerificationQueue();
+  } catch (error) {
+    if (/401|403|unauthor|token/i.test(error.message)) {
+      lockAdmin();
+    }
+    setMessage($("adminMessage"), `Could not update report: ${error.message}`, "error");
+  } finally {
+    button.disabled = false;
+    button.textContent = "Save Review";
+  }
+}
+
+async function viewPrivateEvidence(reportId, card) {
+  if (!adminUnlocked || !adminToken) {
+    setMessage($("adminMessage"), "Unlock reviewer access to view private evidence.", "error");
+    return;
+  }
+
+  try {
+    const response = await fetch(
+      `${API}/api/reports/${encodeURIComponent(reportId)}/image`,
+      {headers: getAdminHeaders()}
+    );
+
+    if (!response.ok) {
+      let message = `Evidence request failed (${response.status}).`;
+      try {
+        const data = await response.json();
+        message = data.detail || message;
+      } catch (error) {}
+      throw new Error(message);
+    }
+
+    const blob = await response.blob();
+    if (!blob.type.startsWith("image/")) {
+      throw new Error("The server did not return an image.");
+    }
+
+    const oldImage = card.querySelector(".admin-evidence");
+    if (oldImage) {
+      const oldUrl = oldImage.dataset.objectUrl;
+      if (oldUrl) {
+        URL.revokeObjectURL(oldUrl);
+        activeEvidenceUrls = activeEvidenceUrls.filter(item => item !== oldUrl);
+      }
+      oldImage.remove();
+    }
+
+    const url = URL.createObjectURL(blob);
+    activeEvidenceUrls.push(url);
+
+    const image = document.createElement("img");
+    image.className = "admin-evidence";
+    image.alt = `Private evidence for report ${reportId}`;
+    image.src = url;
+    image.dataset.objectUrl = url;
+    card.append(image);
+  } catch (error) {
+    if (/401|403|unauthor|token/i.test(error.message)) lockAdmin();
+    setMessage($("adminMessage"), `Evidence could not be opened: ${error.message}`, "error");
+  }
+}
+
+async function loadReportHistory(reportId, card) {
+  if (!adminUnlocked || !adminToken) {
+    setMessage($("adminMessage"), "Unlock reviewer access first.", "error");
+    return;
+  }
+
+  const container = card.querySelector(`#history-${CSS.escape(String(reportId))}`);
+  if (!container) return;
+
+  container.hidden = false;
+  container.replaceChildren(makeElement("p", "admin-muted", "Loading report history..."));
+
+  try {
+    const data = await apiRequest(
+      `/api/reports/${encodeURIComponent(reportId)}/history`,
+      {
+        method: "GET",
+        headers: getAdminHeaders()
+      }
+    );
+
+    const events = Array.isArray(data)
+      ? data
+      : Array.isArray(data.events)
+        ? data.events
+        : [];
+
+    container.replaceChildren();
+
+    if (!events.length) {
+      container.append(makeElement("p", "admin-muted", "No history events are available."));
+      return;
+    }
+
+    events.forEach(event => {
+      const row = makeElement("div", "admin-history-row");
+      const status = event.review_status || event.status || event.event_type || "Report event";
+      const actor = event.reviewed_by || event.actor || "System";
+      const note = event.note || event.verification_note || "";
+
+      row.append(
+        makeElement("strong", "", String(status)),
+        makeElement("span", "admin-meta", ` · ${actor} · ${safeDate(event.created_at || event.timestamp)}`)
+      );
+
+      if (note) row.append(makeElement("p", "", note));
+      container.append(row);
+    });
+  } catch (error) {
+    if (/401|403|unauthor|token/i.test(error.message)) lockAdmin();
+    container.replaceChildren(
+      makeElement("p", "admin-muted", `Could not load history: ${error.message}`)
+    );
+  }
+}
+
+$("adminLoginBtn").addEventListener("click", unlockAdmin);
+$("adminLogoutBtn").addEventListener("click", () => lockAdmin("Reviewer session locked."));
+$("queueRefreshBtn").addEventListener("click", loadVerificationQueue);
+
+$("adminToken").addEventListener("keydown", event => {
+  if (event.key === "Enter") unlockAdmin();
+});
+
+window.addEventListener("pagehide", revokeEvidenceUrls);
+
+loadAdminSession();
+</script>
+</body>
+</html>

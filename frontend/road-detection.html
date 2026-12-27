@@ -1,0 +1,1054 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Road Detection | NEXUS AI</title>
+
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+:root {
+    --bg:#070B18;
+    --panel:#0D1629;
+    --panel2:#121F36;
+    --border:#263752;
+    --green:#19D8FF;
+    --blue:#35DFFF;
+    --purple:#9278FF;
+    --muted:#9aabc0;
+}
+* {box-sizing:border-box}
+body {
+    margin:0;
+    background:
+        radial-gradient(ellipse at 85% 5%,rgba(146,120,255,.12),transparent 35%),
+        radial-gradient(ellipse at 10% 30%,rgba(25,216,255,.08),transparent 35%),
+        var(--bg);
+    color:#f4f7fb;
+    font-family:Arial,sans-serif;
+}
+.page {max-width:1250px;margin:auto;padding:28px 22px 60px}
+.back {color:#35DFFF;text-decoration:none}
+.back:hover {color:#9278FF}
+.heading {margin:40px 0 25px}
+.eyebrow {color:var(--green);font-size:12px;letter-spacing:2px;font-weight:bold}
+h1 {
+    font-size:clamp(32px,5vw,48px);
+    margin:12px 0;
+    background:linear-gradient(100deg,#fff,#35DFFF,#9278FF);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+h2 {font-size:20px;margin:0 0 10px}
+h3 {font-size:17px}
+p {line-height:1.7}
+.muted {color:var(--muted);font-size:13px}
+.panel,.metric {
+    background:linear-gradient(145deg,#121F36,#0D1629);
+    border:1px solid var(--border);
+    border-radius:15px;
+    padding:21px;
+    min-width:0;
+    box-shadow:0 10px 30px rgba(0,0,0,.2);
+}
+.panel {margin-top:20px}
+.grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
+.metric {position:relative;overflow:hidden;transition:.25s}
+.metric:hover {
+    transform:translateY(-3px);
+    border-color:rgba(25,216,255,.55);
+    box-shadow:0 12px 30px rgba(25,216,255,.08);
+}
+.metric::before {
+    content:"";position:absolute;top:0;left:0;width:100%;height:2px;
+    background:linear-gradient(90deg,#19D8FF,#9278FF);
+}
+.metric small {color:var(--green);font-size:11px;letter-spacing:1px}
+.metric h2 {font-size:29px;margin:13px 0 7px}
+.metric p {font-size:13px;color:var(--muted);margin:0}
+.toolbar {
+    display:grid;grid-template-columns:1fr 150px auto;
+    gap:12px;align-items:end;margin:20px 0;
+}
+label {display:block;color:#b8c9dc;font-size:13px;margin:12px 0 7px}
+input,select {
+    width:100%;padding:12px;background:#080F20;border:1px solid #344866;
+    border-radius:9px;color:white;font:inherit;outline:none;transition:.2s;
+}
+input:focus,select:focus {
+    border-color:#19D8FF;box-shadow:0 0 0 3px rgba(25,216,255,.12);
+}
+button {
+    padding:12px 17px;background:linear-gradient(110deg,#087FA5,#1768B9);
+    color:white;border:1px solid rgba(25,216,255,.35);border-radius:9px;
+    font-weight:bold;cursor:pointer;transition:.2s;
+}
+button:hover {
+    background:linear-gradient(110deg,#099EC4,#7959D8);
+    box-shadow:0 0 20px rgba(25,216,255,.2);transform:translateY(-1px);
+}
+button:disabled {opacity:.6;cursor:wait;transform:none}
+#map {
+    width:100%;height:510px;border-radius:12px;background:#080F20;
+    margin-top:18px;z-index:1;border:1px solid var(--border);
+}
+.map-filters {display:flex;flex-wrap:wrap;gap:18px;margin-top:15px}
+.map-filters label {display:flex;align-items:center;gap:7px;margin:0;font-weight:bold}
+.map-filters input {width:auto;accent-color:var(--green)}
+.two {display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.chart-wrap {height:310px;position:relative;margin-top:15px}
+.result-box {
+    background:#080F20;border:1px solid var(--border);border-radius:11px;
+    padding:15px;margin-top:15px;color:var(--muted);font-size:13px;line-height:1.8;
+}
+.result-box strong {color:#19D8FF}
+.status {
+    padding:17px;border-radius:12px;background:linear-gradient(120deg,#121F36,#151B37);
+    border:1px solid #34405F;color:#c3d2e4;font-size:13px;margin-top:20px;
+}
+.status strong {color:#19D8FF}
+.status a {color:#35DFFF;text-decoration:none}
+.status a:hover {color:#9278FF;text-decoration:underline}
+#message {color:var(--green);font-size:13px;margin-top:12px}
+.leaflet-popup-content-wrapper {background:#101A2D;color:white;border:1px solid #344866}
+.leaflet-popup-tip {background:#101A2D}
+.leaflet-container {font-family:Arial,sans-serif}
+.streetview-panel {
+    margin-top:20px;background:linear-gradient(145deg,#121F36,#0D1629);
+    border:1px solid var(--border);border-radius:15px;padding:21px;
+}
+.streetview-frame {
+    width:100%;height:430px;border:1px solid var(--border);
+    border-radius:12px;overflow:hidden;background:#080F20;margin-top:17px;position:relative;
+}
+.streetview-frame iframe {width:100%;height:100%;border:0;display:block}
+.streetview-placeholder {
+    height:100%;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;text-align:center;padding:25px;color:var(--muted);
+}
+.streetview-placeholder .symbol {font-size:45px;margin-bottom:15px}
+.streetview-actions {display:flex;flex-wrap:wrap;gap:12px;margin-top:16px;align-items:center}
+.secondary-btn {
+    background:#192944;border:1px solid #3C5275;color:#e5edf7;text-decoration:none;
+    display:inline-block;padding:12px 17px;border-radius:9px;font-weight:bold;
+    font-size:13px;transition:.2s;
+}
+.secondary-btn:hover {
+    background:#253C60;border-color:#19D8FF;box-shadow:0 0 15px rgba(25,216,255,.12);
+}
+.streetview-note {color:var(--muted);font-size:12px;line-height:1.7;margin-top:13px}
+@media(max-width:850px) {
+    .grid {grid-template-columns:repeat(2,1fr)}
+    .two {grid-template-columns:1fr}
+    .toolbar {grid-template-columns:1fr 1fr}
+    .toolbar button {grid-column:1/-1}
+}
+@media(max-width:520px) {
+    .page {padding:22px 14px 45px}
+    .grid {grid-template-columns:1fr 1fr}
+    .metric {padding:14px}
+    .metric h2 {font-size:23px}
+    #map {height:390px}
+    .toolbar {grid-template-columns:1fr}
+    .streetview-frame {height:330px}
+}
+</style>
+</head>
+
+<body>
+<main class="page">
+
+<a href="index.html" class="back">← Back to NEXUS AI</a>
+
+<header class="heading">
+    <span class="eyebrow">NEXUS AI / GEOSPATIAL INTELLIGENCE</span>
+    <h1>🛣️ Road Detection</h1>
+    <p class="muted">
+        Explore mapped road networks, analyse road categories, estimate
+        road lengths and examine geographical road distribution through
+        interactive geospatial data.
+    </p>
+</header>
+
+<section class="panel">
+    <h2>Explore a Location</h2>
+    <p class="muted">Search for a city, area or location to analyse its mapped road network.</p>
+
+    <div class="toolbar">
+        <div>
+            <label for="locationInput">LOCATION SEARCH</label>
+            <input id="locationInput" type="text" placeholder="Example: Connaught Place, Delhi">
+        </div>
+        <div>
+            <label for="radius">SEARCH RADIUS</label>
+            <select id="radius">
+                <option value="1500">1.5 km</option>
+                <option value="3000" selected>3 km</option>
+                <option value="5000">5 km</option>
+                <option value="10000">10 km</option>
+            </select>
+        </div>
+        <button id="searchButton" onclick="searchLocation()">Analyse Roads ↗</button>
+    </div>
+
+    <div id="message" role="status" aria-live="polite">
+        Search for a location to begin road analysis.
+    </div>
+</section>
+
+<section class="grid" style="margin-top:20px">
+    <article class="metric">
+        <small>MAPPED ROAD FEATURES</small>
+        <h2 id="totalSegments">--</h2>
+        <p>Clipped OSM geometries</p>
+    </article>
+    <article class="metric">
+        <small>APPROX. MAPPED ROAD LENGTH</small>
+        <h2 id="totalLength">--</h2>
+        <p>Combined mapped geometry length</p>
+    </article>
+    <article class="metric">
+        <small>ROAD CATEGORIES</small>
+        <h2 id="categoryCount">--</h2>
+        <p>Categories identified</p>
+    </article>
+    <article class="metric">
+        <small>SEARCH RADIUS</small>
+        <h2 id="radiusValue">3 km</h2>
+        <p>Selected analysis area</p>
+    </article>
+</section>
+
+<section class="panel">
+    <h2>🗺️ Interactive Road Network Map</h2>
+    <p class="muted">
+        View road geometries and filter the map by road category.
+        Select a road segment to view its available details.
+    </p>
+
+    <div class="map-filters">
+        <label><input type="checkbox" checked id="filterHighway" onchange="applyFilters()"> Highways</label>
+        <label><input type="checkbox" checked id="filterMajor" onchange="applyFilters()"> Major Roads</label>
+        <label><input type="checkbox" checked id="filterLocal" onchange="applyFilters()"> Local Roads</label>
+        <label><input type="checkbox" checked id="filterOther" onchange="applyFilters()"> Other Roads</label>
+    </div>
+
+    <div id="map"></div>
+
+    <div class="result-box" id="mapInfo">
+        <strong>Road Intelligence</strong><br>
+        Search for a location to view mapped road geometries.
+    </div>
+</section>
+
+<section class="streetview-panel">
+    <span class="eyebrow">NEXUS AI / STREET-LEVEL EXPLORATION</span>
+    <h2 style="margin-top:10px">🌍 Street View Explorer</h2>
+    <p class="muted">
+        Explore street-level imagery around your selected location.
+        Search for a location above to load its available panorama.
+    </p>
+
+    <div class="streetview-frame" id="streetViewContainer">
+        <div class="streetview-placeholder" id="streetViewPlaceholder">
+            <div class="symbol">📍</div>
+            <h3>Street View Awaits</h3>
+            <p>Search for a location above to explore its street-level view.</p>
+        </div>
+    </div>
+
+    <div class="streetview-actions">
+        <a id="openStreetView" class="secondary-btn"
+           href="https://www.google.com/maps"
+           target="_blank" rel="noopener">
+            Open in Google Maps ↗
+        </a>
+        <span class="muted" id="streetViewLocation">No location selected</span>
+    </div>
+
+    <p class="streetview-note">
+        Street-level imagery is provided by Google Maps where available.
+        Coverage varies by location. The embedded panorama may not load in
+        every browser or for every location; use the Google Maps button if
+        the embedded view is unavailable. No Google API key is used by this
+        prototype.
+    </p>
+</section>
+
+<section class="two">
+    <div class="panel">
+        <h2>🥧 Road Category Distribution</h2>
+        <p class="muted">Share of mapped road geometries by category.</p>
+        <div class="chart-wrap"><canvas id="pieChart"></canvas></div>
+    </div>
+    <div class="panel">
+        <h2>📊 Road Feature Analysis</h2>
+        <p class="muted">Number of mapped geometries in each category.</p>
+        <div class="chart-wrap"><canvas id="barChart"></canvas></div>
+    </div>
+</section>
+
+<section class="panel">
+    <h2>🔍 Road Intelligence Summary</h2>
+    <p class="muted">A summary generated from the selected area's mapped road data.</p>
+
+    <div id="analysis" class="result-box">Waiting for road data...</div>
+
+    <button style="margin-top:17px" onclick="exportGeoJSON()">
+        Export Road Data (GeoJSON) ↓
+    </button>
+</section>
+
+<section class="status">
+    <strong>Data Sources & Methodology</strong>
+    <p>
+        Road geometries are retrieved from OpenStreetMap through the Overpass API.
+        Road categories are grouped using OpenStreetMap highway tags.
+    </p>
+    <p>
+        Each returned geometry is measured using the Haversine distance formula
+        between consecutive geographic coordinates. The combined estimate is
+        the sum of all returned geometry lengths inside the selected search radius.
+    </p>
+    <p>
+        The backend clips road geometries to the selected radius. Separate OSM
+        geometries are counted separately, including distinct carriageways.
+        Therefore, mapped road features are not necessarily unique named roads.
+        Overlapping geometries may contribute more than once.
+    </p>
+    <p>
+        This is an approximate mapped road-length estimate, not an official
+        road inventory. Coverage and classifications depend on OpenStreetMap.
+        This prototype does not independently detect roads from satellite imagery,
+        measure traffic or assess physical road conditions.
+    </p>
+    <p>
+        Sources:
+        <a href="https://www.openstreetmap.org/" target="_blank" rel="noopener">OpenStreetMap</a> ·
+        <a href="https://overpass-api.de/" target="_blank" rel="noopener">Overpass API</a> ·
+        <a href="https://www.google.com/maps" target="_blank" rel="noopener">Google Maps</a>
+    </p>
+</section>
+
+</main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+"use strict";
+
+/* MAP INITIALIZATION */
+
+const map = L.map("map").setView([28.6139,77.2090],12);
+
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
+    attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    maxZoom:19
+}).addTo(map);
+
+let roadFeatures = [];
+let roadLayers = [];
+let areaCircle = null;
+let pieChart = null;
+let barChart = null;
+let currentGeoJSON = null;
+let selectedLocation = null;
+let searchRequestId = 0;
+let roadRequestId = 0;
+let roadAbortController = null;
+
+const ROAD_API = "https://nexus-ai-backend-m9j3.onrender.com/api/road-data";
+
+const colors = {
+    highway:"#35DFFF",
+    major:"#9278FF",
+    local:"#19D8FF",
+    other:"#7896C8"
+};
+
+const categoryNames = {
+    highway:"Highways",
+    major:"Major Roads",
+    local:"Local Roads",
+    other:"Other Roads"
+};
+
+function setMessage(text) {
+    document.getElementById("message").textContent = text;
+}
+
+function categoryOf(highway) {
+    const h = String(highway || "").toLowerCase();
+
+    if(["motorway","motorway_link","trunk","trunk_link"].includes(h))
+        return "highway";
+
+    if(["primary","primary_link","secondary","secondary_link"].includes(h))
+        return "major";
+
+    if([
+        "tertiary","tertiary_link","residential",
+        "living_street","unclassified","service"
+    ].includes(h))
+        return "local";
+
+    return "other";
+}
+
+/* DISTANCE CALCULATION */
+
+function haversine(a,b) {
+    const R = 6371000;
+    const rad = x => x*Math.PI/180;
+
+    const dLat = rad(b[1]-a[1]);
+    const dLon = rad(b[0]-a[0]);
+
+    const x =
+        Math.sin(dLat/2)**2 +
+        Math.cos(rad(a[1])) *
+        Math.cos(rad(b[1])) *
+        Math.sin(dLon/2)**2;
+
+    return 2*R*Math.asin(Math.sqrt(Math.max(0,Math.min(1,x))));
+}
+
+/*
+ * Measures every consecutive edge in one OSM geometry.
+ * Separate OSM ways are measured independently.
+ * This preserves distinct mapped road geometries.
+ */
+
+function lineLength(coords) {
+    let total = 0;
+
+    for(let i=1;i<coords.length;i++) {
+        total += haversine(coords[i-1],coords[i]);
+    }
+
+    return total;
+}
+
+function formatLength(metres) {
+    if(metres >= 1000)
+        return (metres/1000).toFixed(2)+" km";
+
+    return Math.round(metres)+" m";
+}
+
+/* REQUEST TIMEOUT */
+
+async function fetchWithTimeout(url,options={},timeout=12000) {
+    const controller = new AbortController();
+    const timer = setTimeout(()=>controller.abort(),timeout);
+
+    try {
+        return await fetch(url,{
+            ...options,
+            signal:controller.signal
+        });
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
+/* LOCATION SEARCH */
+
+async function findLocation(query) {
+    try {
+        const url =
+            "https://photon.komoot.io/api/?q="+
+            encodeURIComponent(query)+
+            "&limit=1&lang=en";
+
+        const response = await fetchWithTimeout(url,{},8000);
+
+        if(!response.ok)
+            throw new Error("Photon unavailable");
+
+        const data = await response.json();
+        const feature = data.features?.[0];
+
+        if(feature) {
+            const coordinates = feature.geometry.coordinates;
+            const p = feature.properties || {};
+
+            const name = [
+                p.name,p.city,p.state,p.country
+            ].filter((v,i,a)=>v && a.indexOf(v)===i).join(", ");
+
+            return {
+                lat:Number(coordinates[1]),
+                lon:Number(coordinates[0]),
+                name:name || query
+            };
+        }
+    } catch(error) {
+        console.warn("Photon search failed:",error.message);
+    }
+
+    const url =
+        "https://nominatim.openstreetmap.org/search?format=json&limit=1&q="+
+        encodeURIComponent(query);
+
+    const response = await fetchWithTimeout(url,{
+        headers:{"Accept":"application/json"}
+    },10000);
+
+    if(!response.ok)
+        throw new Error("Location search service unavailable.");
+
+    const results = await response.json();
+
+    if(!results.length)
+        throw new Error("Location not found. Try a more specific place name.");
+
+    return {
+        lat:Number(results[0].lat),
+        lon:Number(results[0].lon),
+        name:results[0].display_name
+    };
+}
+
+/* STATISTICS */
+
+function getStats() {
+    const stats = {
+        highway:0,
+        major:0,
+        local:0,
+        other:0,
+        lengths:{
+            highway:0,
+            major:0,
+            local:0,
+            other:0
+        }
+    };
+
+    roadFeatures.forEach(feature=>{
+        stats[feature.category]++;
+        stats.lengths[feature.category] += feature.length;
+    });
+
+    return stats;
+}
+
+function renderStats() {
+    const stats = getStats();
+    const total = roadFeatures.length;
+    const length = roadFeatures.reduce((s,r)=>s+r.length,0);
+
+    document.getElementById("totalSegments").textContent =
+        total.toLocaleString("en-IN");
+
+    document.getElementById("totalLength").textContent =
+        formatLength(length);
+
+    document.getElementById("categoryCount").textContent =
+        Object.keys(stats.lengths).filter(k=>stats[k]>0).length;
+
+    document.getElementById("radiusValue").textContent =
+        (Number(document.getElementById("radius").value)/1000)+" km";
+
+    updateCharts(stats);
+    updateAnalysis(stats,total,length);
+}
+
+function updateCharts(stats) {
+    const labels = ["Highways","Major Roads","Local Roads","Other Roads"];
+
+    const values = [
+        stats.highway,
+        stats.major,
+        stats.local,
+        stats.other
+    ];
+
+    const chartColors = [
+        colors.highway,
+        colors.major,
+        colors.local,
+        colors.other
+    ];
+
+    if(pieChart) pieChart.destroy();
+
+    pieChart = new Chart(document.getElementById("pieChart"),{
+        type:"doughnut",
+        data:{
+            labels,
+            datasets:[{
+                data:values,
+                backgroundColor:chartColors,
+                borderColor:"#0D1629",
+                borderWidth:3
+            }]
+        },
+        options:{
+            responsive:true,
+            maintainAspectRatio:false,
+            plugins:{
+                legend:{
+                    position:"bottom",
+                    labels:{color:"#d4e0ed",padding:14}
+                }
+            }
+        }
+    });
+
+    if(barChart) barChart.destroy();
+
+    barChart = new Chart(document.getElementById("barChart"),{
+        type:"bar",
+        data:{
+            labels,
+            datasets:[{
+                label:"Mapped road geometries",
+                data:values,
+                backgroundColor:chartColors,
+                borderRadius:6
+            }]
+        },
+        options:{
+            responsive:true,
+            maintainAspectRatio:false,
+            plugins:{
+                legend:{labels:{color:"#d4e0ed"}}
+            },
+            scales:{
+                x:{
+                    ticks:{color:"#9aabc0"},
+                    grid:{color:"#263752"}
+                },
+                y:{
+                    beginAtZero:true,
+                    ticks:{color:"#9aabc0"},
+                    grid:{color:"#263752"}
+                }
+            }
+        }
+    });
+}
+
+function updateAnalysis(stats,total,length) {
+    const active = Object.keys(stats.lengths).filter(k=>stats[k]>0);
+    const largest = active.sort((a,b)=>stats[b]-stats[a])[0];
+
+    let text = "";
+
+    if(!total) {
+        text = "No mapped road geometries were returned. Try another location or a different search radius.";
+    } else {
+        text =
+            `<strong>${total.toLocaleString("en-IN")}</strong> mapped road geometries were found.<br>`+
+            `Approximate combined mapped road length: <strong>${formatLength(length)}</strong>.<br>`+
+            `Most represented category: <strong>${categoryNames[largest]}</strong> (${stats[largest].toLocaleString("en-IN")} geometries).<br><br>`+
+            `<strong>Category breakdown</strong><br>`+
+            `Highways: ${stats.highway.toLocaleString("en-IN")} (${formatLength(stats.lengths.highway)})<br>`+
+            `Major Roads: ${stats.major.toLocaleString("en-IN")} (${formatLength(stats.lengths.major)})<br>`+
+            `Local Roads: ${stats.local.toLocaleString("en-IN")} (${formatLength(stats.lengths.local)})<br>`+
+            `Other Roads: ${stats.other.toLocaleString("en-IN")} (${formatLength(stats.lengths.other)})<br><br>`+
+            `<strong>Interpretation:</strong> This is the combined length of returned mapped geometries, not the count or length of unique named roads. Separate carriageways and overlapping geometries may contribute independently.`;
+    }
+
+    document.getElementById("analysis").innerHTML = text;
+}
+
+/* MAP LAYERS */
+
+function clearRoadLayers() {
+    roadLayers.forEach(layer=>map.removeLayer(layer));
+    roadLayers = [];
+
+    if(areaCircle) {
+        map.removeLayer(areaCircle);
+        areaCircle = null;
+    }
+}
+
+function popupContent(feature) {
+    const tags = feature.tags || {};
+
+    return `
+        <strong>${tags.name || "Unnamed road"}</strong><br>
+        Category: ${categoryNames[feature.category]}<br>
+        OSM road type: ${tags.highway || "Unknown"}<br>
+        Approx. geometry length: ${formatLength(feature.length)}
+    `;
+}
+
+/* STREET VIEW */
+
+function updateStreetView(lat,lon,name) {
+    const container = document.getElementById("streetViewContainer");
+    const locationLabel = document.getElementById("streetViewLocation");
+    const openButton = document.getElementById("openStreetView");
+
+    const safeLat = Number(lat);
+    const safeLon = Number(lon);
+
+    if(!Number.isFinite(safeLat) || !Number.isFinite(safeLon))
+        return;
+
+    const coordinates = safeLat+","+safeLon;
+
+    const embedURL =
+        "https://maps.google.com/maps?layer=c&cbll="+
+        encodeURIComponent(coordinates)+
+        "&cbp=12,0,0,0,0&output=svembed";
+
+    const mapsURL =
+        "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint="+
+        encodeURIComponent(coordinates);
+
+    container.innerHTML = "";
+
+    const iframe = document.createElement("iframe");
+    iframe.src = embedURL;
+    iframe.title = "Street-level imagery for "+(name || "selected location");
+    iframe.loading = "eager";
+    iframe.referrerPolicy = "no-referrer-when-downgrade";
+    iframe.allowFullscreen = true;
+
+    container.appendChild(iframe);
+
+    openButton.href = mapsURL;
+    locationLabel.textContent = name || coordinates;
+}
+
+/* DRAW ROADS */
+
+function drawRoads() {
+    clearRoadLayers();
+
+    roadFeatures.forEach(feature=>{
+        const filterId =
+            "filter"+feature.category.charAt(0).toUpperCase()+
+            feature.category.slice(1);
+
+        if(!document.getElementById(filterId).checked)
+            return;
+
+        const layer = L.polyline(feature.coordinates,{
+            color:colors[feature.category],
+            weight:feature.category==="highway"?5:3,
+            opacity:.9
+        }).addTo(map);
+
+        layer.bindPopup(popupContent(feature));
+
+        layer.on("click",event=>{
+            updateStreetView(
+                event.latlng.lat,
+                event.latlng.lng,
+                feature.tags.name || "Selected road location"
+            );
+        });
+
+        roadLayers.push(layer);
+    });
+
+    if(selectedLocation) {
+        const radius = Number(document.getElementById("radius").value);
+
+        areaCircle = L.circle(
+            [selectedLocation.lat,selectedLocation.lon],
+            {
+                radius,
+                color:"#19D8FF",
+                weight:1.5,
+                fillColor:"#9278FF",
+                fillOpacity:.04,
+                interactive:false
+            }
+        ).addTo(map);
+    }
+
+    document.getElementById("mapInfo").innerHTML =
+        `<strong>${roadFeatures.length.toLocaleString("en-IN")} mapped road geometries</strong><br>`+
+        `Click a visible road line to inspect details and update Street View.`;
+}
+
+function applyFilters() {
+    if(!roadFeatures.length) return;
+    drawRoads();
+}
+
+/* LOAD ROAD DATA */
+
+async function loadRoadData() {
+    if(!selectedLocation) return;
+
+    const requestId = ++roadRequestId;
+
+    if(roadAbortController)
+        roadAbortController.abort();
+
+    roadAbortController = new AbortController();
+
+    const radius = Number(document.getElementById("radius").value);
+
+    document.getElementById("radiusValue").textContent =
+        (radius/1000)+" km";
+
+    setMessage("Connecting to NEXUS AI road intelligence...");
+
+    const params = new URLSearchParams({
+        lat:String(selectedLocation.lat),
+        lon:String(selectedLocation.lon),
+        radius:String(radius)
+    });
+
+    try {
+        const response = await fetch(
+            ROAD_API+"?"+params.toString(),
+            {
+                method:"GET",
+                headers:{"Accept":"application/json"},
+                signal:roadAbortController.signal
+            }
+        );
+
+        let result;
+
+        try {
+            result = await response.json();
+        } catch {
+            throw new Error("Invalid response received from road intelligence API.");
+        }
+
+        if(!response.ok)
+            throw new Error(result.detail || "Road data service unavailable.");
+
+        if(requestId !== roadRequestId) return;
+
+        if(!Array.isArray(result.elements))
+            throw new Error("Invalid road data received.");
+
+        setMessage("Processing mapped road geometries...");
+
+        const features = [];
+
+        result.elements.forEach(element=>{
+            if(
+                element.type !== "way" ||
+                !element.geometry ||
+                element.geometry.length < 2
+            ) return;
+
+            const coordinates = element.geometry.map(point=>[
+                Number(point.lon),
+                Number(point.lat)
+            ]);
+
+            if(coordinates.some(point=>
+                !Number.isFinite(point[0]) ||
+                !Number.isFinite(point[1])
+            )) return;
+
+            const category = categoryOf(element.tags?.highway);
+            const length = lineLength(coordinates);
+
+            if(!Number.isFinite(length) || length <= 0) return;
+
+            features.push({
+                id:element.id,
+                tags:element.tags || {},
+                category,
+                length,
+                coordinates:coordinates.map(point=>[
+                    point[1],
+                    point[0]
+                ])
+            });
+        });
+
+        if(requestId !== roadRequestId) return;
+
+        roadFeatures = features;
+
+        currentGeoJSON = {
+            type:"FeatureCollection",
+            features:roadFeatures.map(feature=>({
+                type:"Feature",
+                id:feature.id,
+                properties:{
+                    ...feature.tags,
+                    category:feature.category,
+                    approximate_length_m:feature.length,
+                    length_method:"Haversine distance between consecutive OSM geometry coordinates"
+                },
+                geometry:{
+                    type:"LineString",
+                    coordinates:feature.coordinates.map(point=>[
+                        point[1],
+                        point[0]
+                    ])
+                }
+            }))
+        };
+
+        drawRoads();
+        renderStats();
+
+        const sourceMessage = result.source === "cache"
+            ? "Cached road data loaded."
+            : "Fresh road data loaded.";
+
+        setMessage(
+            `✓ Analysis complete. ${roadFeatures.length.toLocaleString("en-IN")} mapped geometries loaded. ${sourceMessage}`
+        );
+
+    } catch(error) {
+        if(requestId !== roadRequestId) return;
+        if(error.name === "AbortError") return;
+
+        console.error("Road intelligence error:",error);
+        throw error;
+    }
+}
+
+/* LOCATION SEARCH */
+
+async function searchLocation() {
+    const query = document.getElementById("locationInput").value.trim();
+    const button = document.getElementById("searchButton");
+    const requestId = ++searchRequestId;
+
+    if(!query) {
+        setMessage("Please enter a location first.");
+        return;
+    }
+
+    if(roadAbortController)
+        roadAbortController.abort();
+
+    roadRequestId++;
+
+    button.disabled = true;
+    button.textContent = "Finding location...";
+    setMessage("Finding location coordinates...");
+
+    try {
+        const place = await findLocation(query);
+
+        if(requestId !== searchRequestId) return;
+
+        if(
+            !Number.isFinite(place.lat) ||
+            !Number.isFinite(place.lon)
+        ) {
+            throw new Error("Invalid location coordinates received.");
+        }
+
+        selectedLocation = place;
+
+        const radius = Number(document.getElementById("radius").value);
+
+        map.setView(
+            [place.lat,place.lon],
+            radius<=1500?14:radius<=3000?13:12
+        );
+
+        setTimeout(()=>map.invalidateSize(),100);
+
+        updateStreetView(place.lat,place.lon,place.name);
+
+        roadFeatures = [];
+        currentGeoJSON = null;
+        clearRoadLayers();
+
+        document.getElementById("totalSegments").textContent = "--";
+        document.getElementById("totalLength").textContent = "--";
+        document.getElementById("categoryCount").textContent = "--";
+
+        document.getElementById("mapInfo").innerHTML =
+            "<strong>Location selected</strong><br>Loading mapped road network...";
+
+        button.textContent = "Loading Roads...";
+        setMessage("Location found. Loading road intelligence...");
+
+        loadRoadData().catch(error=>{
+            if(requestId !== searchRequestId) return;
+
+            console.error(error);
+            setMessage(error.message);
+
+            document.getElementById("mapInfo").innerHTML =
+                "<strong>Road data unavailable</strong><br>"+
+                "The location map is available, but road data could not be retrieved.";
+        });
+
+    } catch(error) {
+        if(requestId !== searchRequestId) return;
+
+        console.error(error);
+        setMessage(error.message);
+
+    } finally {
+        if(requestId === searchRequestId) {
+            button.disabled = false;
+            button.textContent = "Analyse Roads ↗";
+        }
+    }
+}
+
+/* GEOJSON EXPORT */
+
+function exportGeoJSON() {
+    if(!currentGeoJSON || !currentGeoJSON.features.length) {
+        setMessage("No road data is available to export yet.");
+        return;
+    }
+
+    const blob = new Blob(
+        [JSON.stringify(currentGeoJSON,null,2)],
+        {type:"application/geo+json"}
+    );
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "nexus-road-network.geojson";
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+/* RADIUS CHANGE */
+
+document.getElementById("radius").addEventListener("change",()=>{
+    const radius = Number(document.getElementById("radius").value);
+
+    document.getElementById("radiusValue").textContent =
+        (radius/1000)+" km";
+
+    if(selectedLocation) {
+        loadRoadData().catch(error=>{
+            console.error(error);
+            setMessage(error.message);
+        });
+    }
+});
+
+/* ENTER KEY SEARCH */
+
+document.getElementById("locationInput").addEventListener("keydown",event=>{
+    if(event.key==="Enter") searchLocation();
+});
+
+map.whenReady(()=>{
+    setTimeout(()=>map.invalidateSize(),300);
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,2638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#070B18">
+<meta name="description" content="NEXUS AI — Community-powered environmental intelligence.">
+<title>NEXUS AI | Community Intelligence</title>
+<link rel="stylesheet" href="style.css">
+
+<!-- FIRST VISIT INTRO CONTROL — PRESERVED -->
+<script>
+try {
+    if (sessionStorage.getItem("nexusIntroSeen") === "1") {
+        document.documentElement.classList.add("nexus-intro-skip");
+    } else {
+        sessionStorage.setItem("nexusIntroSeen", "1");
+    }
+} catch (e) {}
+</script>
+
+<style>
+:root {
+    --nexus-bg:#070B18;
+    --nexus-panel:#0D1629;
+    --nexus-panel2:#121F36;
+    --nexus-cyan:#19D8FF;
+    --nexus-violet:#9278FF;
+    --nexus-white:#F2F6FC;
+    --nexus-muted:#91A3BD;
+    --nexus-border:rgba(112,145,190,.20);
+    --nexus-green:#5CE0B0;
+    --nexus-red:#FF899D;
+    --nexus-amber:#FFC36D;
+}
+
+/* CINEMATIC INTRO — ORIGINAL STYLES PRESERVED */
+html.nexus-intro-skip #nexusIntro {display:none!important}
+#nexusIntro {
+    position:fixed;inset:0;z-index:999999;overflow:hidden;
+    background:radial-gradient(ellipse at 50% 45%,#111B3B 0%,#070B18 48%,#02040C 100%);
+    opacity:1;visibility:visible;
+    transition:opacity 1.5s ease,visibility 1.5s ease;
+}
+#nexusIntro.finished {opacity:0;visibility:hidden;pointer-events:none}
+#spaceCanvas {position:absolute;inset:0;width:100%;height:100%;display:block}
+.intro-vignette {
+    position:absolute;inset:0;z-index:2;pointer-events:none;
+    background:radial-gradient(ellipse at 50% 48%,transparent 55%,#00000020 80%,#00000065 100%),linear-gradient(180deg,#070B1820,transparent 50%,#070B1840);
+}
+.intro-brand {
+    position:absolute;z-index:5;left:0;right:0;top:50%;
+    transform:translateY(-50%);text-align:center;padding:20px;
+    opacity:0;pointer-events:none;
+    animation:brandReveal 1.8s cubic-bezier(.2,.7,.2,1) 7.5s forwards;
+}
+.intro-brand h1 {
+    margin:0;color:#F2F8FF;font-family:Arial,Helvetica,sans-serif;
+    font-size:clamp(48px,10vw,112px);font-weight:800;
+    letter-spacing:clamp(5px,2vw,20px);
+    text-shadow:0 0 20px #19D8FF88,0 0 50px #9278FF66;
+}
+.intro-brand h1 span {color:var(--nexus-cyan)}
+.intro-divider {
+    width:0;height:2px;margin:23px auto;
+    background:linear-gradient(90deg,transparent,var(--nexus-cyan),var(--nexus-violet),transparent);
+    box-shadow:0 0 15px #19D8FF88;
+    animation:lineReveal 1.2s ease 8.2s forwards;
+}
+.intro-tagline {
+    color:#D5E6F8;font-family:Arial,sans-serif;
+    font-size:clamp(9px,1.5vw,14px);letter-spacing:4px;
+    opacity:0;animation:textReveal 1s ease 8.7s forwards;
+}
+.intro-creator {
+    margin-top:32px;color:var(--nexus-cyan);font-family:Arial,sans-serif;
+    font-size:clamp(11px,1.6vw,16px);letter-spacing:5px;
+    opacity:0;animation:textReveal 1s ease 9.3s forwards;
+    text-shadow:0 0 18px #19D8FF88;
+}
+@keyframes brandReveal {
+    from {opacity:0;transform:translateY(calc(-50% + 30px))}
+    to {opacity:1;transform:translateY(-50%)}
+}
+@keyframes lineReveal {to {width:min(430px,75vw)}}
+@keyframes textReveal {to {opacity:1}}
+@media(max-width:600px) {
+    .intro-brand h1 {letter-spacing:5px}
+    .intro-tagline {letter-spacing:2px}
+    .intro-creator {letter-spacing:3px}
+}
+@media(prefers-reduced-motion:reduce) {
+    .intro-brand,.intro-divider,.intro-tagline,.intro-creator {
+        animation-duration:.01ms;animation-delay:0s;
+    }
+}
+
+/* INTELLIGENCE BRIEF */
+.decision-intelligence {
+    margin:28px 0 34px;padding:26px;
+    border:1px solid rgba(25,216,255,.25);border-radius:15px;
+    background:radial-gradient(ellipse at 100% 0%,rgba(146,120,255,.13),transparent 45%),linear-gradient(135deg,rgba(16,31,57,.96),rgba(9,16,32,.98));
+    box-shadow:0 15px 45px rgba(0,0,0,.20),inset 0 1px 0 rgba(255,255,255,.035);
+}
+.decision-intelligence h3 {
+    font-family:'Space Grotesk',sans-serif;font-size:21px;
+    margin:7px 0;color:var(--nexus-white);
+}
+.brief-intro {color:var(--nexus-muted);font-size:12px;margin-bottom:18px}
+.brief-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.brief-item {
+    padding:17px;background:linear-gradient(145deg,rgba(18,31,54,.95),rgba(10,19,36,.95));
+    border:1px solid rgba(25,216,255,.13);border-radius:10px;min-width:0;
+}
+.brief-item span {display:block;color:var(--nexus-muted);font-size:9px;font-weight:800;letter-spacing:1px}
+.brief-item strong {
+    display:block;color:var(--nexus-cyan);font-family:'Space Grotesk',sans-serif;
+    font-size:20px;margin:7px 0 3px;overflow-wrap:anywhere;
+}
+.brief-item p,.brief-action {color:#C0CCDA;font-size:11px;line-height:1.7}
+.brief-action {margin-top:17px;padding-top:15px;border-top:1px solid rgba(146,120,255,.20)}
+.decision-intelligence .eyebrow {color:var(--nexus-cyan)}
+
+/* PRIORITY CARDS */
+.priority-explainer {margin:12px 0 18px;color:var(--nexus-muted);font-size:11px;line-height:1.7}
+.priority-score-card {
+    padding:20px;background:radial-gradient(ellipse at 100% 0%,rgba(146,120,255,.12),transparent 55%),linear-gradient(145deg,#121F36,#0A1325);
+    border:1px solid var(--nexus-border);border-radius:13px;min-width:0;
+    transition:border-color .25s ease,transform .25s ease;
+}
+.priority-score-card:hover {border-color:rgba(25,216,255,.40);transform:translateY(-3px)}
+.priority-score-card .score-track {margin:9px 0 12px;background:rgba(255,255,255,.07)}
+.priority-score-card .score-fill {background:linear-gradient(90deg,#19D8FF,#9278FF);box-shadow:0 0 12px rgba(25,216,255,.25)}
+.priority-score-card .score-header strong {font-size:16px;color:var(--nexus-cyan)}
+.priority-meta {color:var(--nexus-muted);font-size:11px;line-height:1.7}
+.priority-label {
+    display:inline-block;margin-top:10px;padding:4px 8px;border-radius:5px;
+    font-size:9px;font-weight:800;letter-spacing:.5px;
+}
+.priority-label.high {background:rgba(255,100,125,.13);color:#FF899D;border:1px solid rgba(255,100,125,.20)}
+.priority-label.medium {background:rgba(255,190,90,.13);color:#FFC36D;border:1px solid rgba(255,190,90,.20)}
+.priority-label.low {background:rgba(25,216,255,.10);color:var(--nexus-cyan);border:1px solid rgba(25,216,255,.20)}
+
+/* ACTION RECOMMENDATIONS */
+.action-recommendations {margin:28px 0}
+.action-card {
+    padding:20px;background:radial-gradient(ellipse at 100% 0%,rgba(146,120,255,.13),transparent 55%),linear-gradient(145deg,#121F36,#0A1325);
+    border:1px solid var(--nexus-border);border-radius:13px;
+    transition:border-color .25s ease,transform .25s ease,box-shadow .25s ease;
+}
+.action-card:hover {border-color:rgba(146,120,255,.48);transform:translateY(-3px);box-shadow:0 12px 30px rgba(0,0,0,.20)}
+.action-card h4 {font-family:'Space Grotesk',sans-serif;font-size:17px;margin:10px 0;color:var(--nexus-white)}
+.action-card p {color:var(--nexus-muted);font-size:12px;line-height:1.7}
+.action-card .action-location {color:var(--nexus-cyan);font-weight:700}
+.action-type {
+    display:inline-block;padding:5px 9px;border-radius:5px;
+    background:rgba(146,120,255,.13);color:#B5A5FF;
+    border:1px solid rgba(146,120,255,.22);font-size:9px;font-weight:800;
+}
+.action-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.action-recommendations .eyebrow {color:var(--nexus-violet)}
+#intelligence .section-heading .eyebrow,#dashboard .section-heading .eyebrow {color:var(--nexus-cyan)}
+#decisionBriefSection,#actionRecommendations,#adminPanel {scroll-margin-top:90px}
+
+/* PHASE 2 COMPONENTS */
+[hidden] {display:none!important}
+.phase2-section {margin:30px 0}
+.phase2-panel {
+    padding:22px;border:1px solid var(--nexus-border);border-radius:14px;
+    background:linear-gradient(145deg,rgba(18,31,54,.94),rgba(8,15,29,.98));
+}
+.phase2-panel h3 {margin:0 0 8px;color:var(--nexus-white);font-family:'Space Grotesk',sans-serif}
+.phase2-muted {color:var(--nexus-muted);font-size:12px;line-height:1.7}
+.phase2-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.phase2-field {display:flex;flex-direction:column;gap:7px;margin:12px 0}
+.phase2-field label,.admin-label {
+    color:var(--nexus-muted);font-size:10px;font-weight:800;letter-spacing:1px;
+}
+.phase2-field input,.phase2-field textarea,.phase2-field select,
+.admin-input {
+    width:100%;box-sizing:border-box;padding:12px 13px;
+    border:1px solid rgba(112,145,190,.28);border-radius:8px;
+    background:#081225;color:var(--nexus-white);font:inherit;font-size:13px;
+    outline:none;
+}
+.phase2-field textarea {min-height:105px;resize:vertical}
+.phase2-field input:focus,.phase2-field textarea:focus,.phase2-field select:focus,.admin-input:focus {
+    border-color:var(--nexus-cyan);box-shadow:0 0 0 3px rgba(25,216,255,.08);
+}
+.phase2-field input[type=file] {padding:9px}
+.phase2-button {
+    border:1px solid rgba(25,216,255,.35);border-radius:8px;
+    padding:11px 16px;background:linear-gradient(100deg,#087E9B,#5145A3);
+    color:white;font-weight:800;font-size:12px;cursor:pointer;
+    transition:filter .2s ease,transform .2s ease;
+}
+.phase2-button:hover {filter:brightness(1.15);transform:translateY(-1px)}
+.phase2-button:disabled {opacity:.55;cursor:not-allowed;transform:none}
+.phase2-button.secondary {background:#14233D;border-color:var(--nexus-border)}
+.phase2-button.danger {background:#492033;border-color:rgba(255,100,125,.35)}
+.phase2-button.small {padding:7px 10px;font-size:10px}
+.phase2-message {min-height:18px;margin:10px 0 0;font-size:12px;color:var(--nexus-cyan);line-height:1.6}
+.phase2-message.error {color:var(--nexus-red)}
+.phase2-message.success {color:var(--nexus-green)}
+.phase2-note {font-size:10px;color:var(--nexus-muted);line-height:1.6;margin-top:10px}
+.phase2-toolbar {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:14px 0}
+.phase2-status {
+    display:inline-flex;align-items:center;padding:5px 9px;border-radius:6px;
+    background:rgba(25,216,255,.09);border:1px solid rgba(25,216,255,.18);
+    color:var(--nexus-cyan);font-size:10px;font-weight:800;
+}
+.phase2-status.pending {color:var(--nexus-amber);background:rgba(255,190,90,.08)}
+.phase2-status.verified,.phase2-status.reviewed {color:var(--nexus-green);background:rgba(92,224,176,.08)}
+.phase2-status.rejected {color:var(--nexus-red);background:rgba(255,100,125,.08)}
+.report-description {color:#C0CCDA;font-size:12px;line-height:1.7;margin:10px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.report-meta {color:var(--nexus-muted);font-size:10px;line-height:1.7}
+.admin-queue {display:grid;gap:12px;margin-top:15px}
+.admin-report {
+    padding:16px;border:1px solid var(--nexus-border);border-radius:10px;
+    background:rgba(7,15,30,.75);min-width:0;
+}
+.admin-report h4 {margin:8px 0;color:var(--nexus-white);font-size:15px}
+.admin-report-actions {display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.admin-report-actions select,.admin-report-actions input {
+    min-width:140px;flex:1;padding:9px;border-radius:7px;
+    border:1px solid var(--nexus-border);background:#081225;color:white;font-size:11px;
+}
+.admin-history {
+    margin-top:10px;padding:12px;border-radius:8px;
+    background:rgba(25,216,255,.045);border:1px solid rgba(25,216,255,.12);
+}
+.history-row {padding:8px 0;border-bottom:1px solid rgba(112,145,190,.12);font-size:11px;color:#C0CCDA;line-height:1.6}
+.history-row:last-child {border-bottom:0}
+.evidence-preview {display:block;max-width:100%;max-height:280px;margin-top:12px;border-radius:8px;border:1px solid var(--nexus-border)}
+.system-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:15px}
+.system-card {padding:15px;border:1px solid var(--nexus-border);border-radius:9px;background:rgba(7,15,30,.65)}
+.system-card span {display:block;color:var(--nexus-muted);font-size:9px;font-weight:800;letter-spacing:.8px}
+.system-card strong {display:block;color:var(--nexus-cyan);font-size:16px;margin-top:8px;overflow-wrap:anywhere}
+.empty-state,.loading-message {color:var(--nexus-muted);font-size:12px;line-height:1.7;padding:12px}
+.connection-indicator {display:inline-flex;align-items:center;gap:8px;font-size:10px;font-weight:800;color:var(--nexus-muted)}
+.connection-indicator::before {content:"";width:7px;height:7px;border-radius:50%;background:#FFC36D;display:inline-block}
+.connection-indicator.online::before {background:#5CE0B0;box-shadow:0 0 10px #5CE0B0}
+.connection-indicator.offline::before {background:#FF899D}
+.private-evidence-note {color:var(--nexus-amber);font-size:10px;line-height:1.6;margin-top:8px}
+@media(max-width:650px) {
+    .brief-grid,.action-grid,.phase2-grid,.system-grid {grid-template-columns:1fr}
+    .decision-intelligence {padding:19px}
+    .phase2-panel {padding:16px}
+}
+</style>
+</head>
+
+<body>
+
+<!-- CINEMATIC INTRO — ORIGINAL MARKUP PRESERVED -->
+<div id="nexusIntro">
+    <canvas id="spaceCanvas"></canvas>
+    <div class="intro-vignette"></div>
+    <div class="intro-brand">
+        <h1>NEXUS <span>AI</span></h1>
+        <div class="intro-divider"></div>
+        <div class="intro-tagline">ENVIRONMENTAL INTELLIGENCE, CONNECTED.</div>
+        <div class="intro-creator">CREATED BY DHRUV CHAUHAN</div>
+    </div>
+</div>
+
+<header class="topbar">
+    <a href="index.html" class="brand">
+        <span class="brand-mark">N</span>
+        <span>NEXUS <strong>AI</strong></span>
+    </a>
+    <nav>
+        <a href="#dashboard">Dashboard</a>
+        <a href="#intelligence">Intelligence</a>
+        <a href="#decisionBrief">Decision Brief</a>
+        <a href="map.html">Signal Map</a>
+        <a href="#report">Report an Issue</a>
+        <a href="insights.html">Community Insights</a>
+        <a href="climate-hub.html">Climate Hub</a>
+        <a href="carbon-intelligence.html">Carbon Intelligence</a>
+        <a href="road-detection.html">Road Detection</a>
+        <a href="admin.html">Admin</a>
+    </nav>
+    <a href="#report" class="nav-action">Submit Signal ↗</a>
+</header>
+
+<main>
+<section class="hero">
+    <div class="hero-content">
+        <span class="eyebrow"><span class="status-dot"></span> COMMUNITY INTELLIGENCE PLATFORM</span>
+        <h1>Turning Local Signals Into <span>Intelligent Action.</span></h1>
+        <p>
+            NEXUS AI transforms community-reported issues into organised
+            intelligence, helping communities recognise repeated concerns
+            and support informed action.
+        </p>
+        <div class="hero-actions">
+            <a href="#report" class="primary-link">Submit a Report ↗</a>
+            <a href="#intelligence" class="secondary-link">Explore Intelligence →</a>
+        </div>
+        <div class="hero-note">
+            <span>COMMUNITY POWERED</span><span class="note-divider"></span>
+            <span>DATA-DRIVEN ANALYSIS</span><span class="note-divider"></span>
+            <span>LIVE PROTOTYPE</span>
+        </div>
+    </div>
+
+    <!-- REPORT FORM -->
+    <section class="report" id="report">
+        <div class="report-heading">
+            <div class="form-icon">＋</div>
+            <div>
+                <h2>Submit a Signal</h2>
+                <p>Share an environmental issue happening in your area.</p>
+            </div>
+        </div>
+
+        <form id="reportForm">
+            <label for="issue">ISSUE CATEGORY</label>
+            <select id="issue" required>
+                <option value="">Select an issue</option>
+                <option value="Air Pollution">Air Pollution</option>
+                <option value="Waterlogging">Waterlogging</option>
+                <option value="Waste">Waste</option>
+                <option value="Extreme Heat">Extreme Heat</option>
+                <option value="Other">Other / Report a Different Issue</option>
+            </select>
+
+            <div class="phase2-field" id="customIssueField" hidden>
+                <label for="customIssue">DESCRIBE THE ENVIRONMENTAL ISSUE</label>
+                <input id="customIssue" type="text" maxlength="120"
+                    placeholder="Enter the environmental issue">
+            </div>
+
+            <label for="location">LOCATION</label>
+            <input id="location" type="text" list="locationSuggestions"
+                placeholder="Enter a city, area or locality"
+                maxlength="120" autocomplete="address-level2" required>
+
+            <datalist id="locationSuggestions">
+                <option value="Delhi">
+                <option value="Pune">
+                <option value="Mumbai">
+                <option value="Bengaluru">
+                <option value="Chennai">
+                <option value="Kolkata">
+                <option value="Hyderabad">
+            </datalist>
+
+            <div class="phase2-field">
+                <label for="description">REPORT DESCRIPTION (OPTIONAL)</label>
+                <textarea id="description" maxlength="2000"
+                    placeholder="Describe what you observed, when it occurred, and any useful local context..."></textarea>
+            </div>
+
+            <div class="phase2-field">
+                <label for="reporterEmail">EMAIL ADDRESS (OPTIONAL)</label>
+                <input id="reporterEmail" type="email" maxlength="254"
+                    autocomplete="email"
+                    placeholder="Enter your email address">
+                <p class="phase2-note">
+                    Used only for submission and review notifications.
+                    Your email will not appear in public reports.
+                </p>
+            </div>
+
+            <div class="phase2-field">
+                <label for="reportImage">ADD PHOTO EVIDENCE (OPTIONAL)</label>
+                <input id="reportImage" type="file"
+                    accept="image/jpeg,image/png,image/webp">
+                <p class="phase2-note">JPEG, PNG or WEBP · Maximum 8 MB. Avoid including faces, personal documents or private information.</p>
+            </div>
+
+            <button type="submit" class="submit-btn" id="submitBtn">Submit Report ↗</button>
+        </form>
+
+        <p id="message" role="status" aria-live="polite"></p>
+        <p class="privacy-note">Reports are stored for environmental awareness and review.</p>
+    </section>
+</section>
+
+<!-- DASHBOARD -->
+<section class="metrics-section" id="dashboard">
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">LIVE OVERVIEW</span>
+            <h2>Community Dashboard</h2>
+            <p>A snapshot of submitted community signals.</p>
+        </div>
+        <span class="live-label"><span class="status-dot"></span> SYSTEM CONNECTED</span>
+    </div>
+
+    <div class="dashboard">
+        <article class="metric-card featured-metric">
+            <span class="metric-icon">◈</span><p>TOTAL SIGNALS</p>
+            <h2 id="total">—</h2><small>All recorded submissions</small>
+        </article>
+        <article class="metric-card">
+            <span class="metric-icon">⌖</span><p>LOCATIONS TRACKED</p>
+            <h2 id="locationCount">—</h2><small>Distinct reported locations</small>
+        </article>
+        <article class="metric-card">
+            <span class="metric-icon">▤</span><p>ISSUE CATEGORIES</p>
+            <h2 id="categoryCount">—</h2><small>Distinct reported categories</small>
+        </article>
+        <article class="metric-card">
+            <span class="metric-icon">◷</span><p>PENDING REVIEW</p>
+            <h2 id="pendingCount">—</h2><small>Signals awaiting review</small>
+        </article>
+    </div>
+
+    <div class="subsection-heading dashboard-subheading">
+        <div><span class="eyebrow">COMMUNITY ACTIVITY</span><h3>Issue Distribution</h3></div>
+    </div>
+    <div id="issueDistribution" class="hotspot-grid">
+        <p class="loading-message">Loading issue categories...</p>
+    </div>
+
+    <div class="subsection-heading">
+        <div><span class="eyebrow">COMMUNITY SUBMISSIONS</span><h3>Recent Reports</h3></div>
+        <span class="subsection-note" id="reportCountLabel">Loading reports...</span>
+    </div>
+    <div id="reportsList" class="hotspot-grid">
+        <p class="loading-message">Loading previous reports...</p>
+    </div>
+</section>
+
+<!-- INTELLIGENCE -->
+<section class="intelligence-section" id="intelligence">
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">NEXUS SIGNAL INTELLIGENCE 10.1.0</span>
+            <h2>Intelligence Overview</h2>
+            <p>Turning repeated community reports into organised insights.</p>
+            <span id="backendConnection" class="connection-indicator">CHECKING BACKEND...</span>
+        </div>
+        <button class="refresh-btn" id="refreshBtn" type="button">Refresh Intelligence ↻</button>
+    </div>
+
+    <div class="intel-overview">
+        <article class="intel-stat"><span>TOTAL SIGNALS</span><strong id="intelTotal">—</strong><small>Recorded submissions</small></article>
+        <article class="intel-stat"><span>LOCATIONS TRACKED</span><strong id="intelLocations">—</strong><small>Distinct reported locations</small></article>
+        <article class="intel-stat"><span>HOTSPOT GROUPS</span><strong id="intelGroups">—</strong><small>Issue-location combinations</small></article>
+        <article class="intel-stat"><span>ISSUE CATEGORIES</span><strong id="intelCategories">—</strong><small>Distinct issue types</small></article>
+    </div>
+
+    <section class="decision-intelligence" id="decisionBriefSection" aria-live="polite">
+        <span class="eyebrow">FROM REPORTS TO DECISIONS</span>
+        <h3>Environmental Intelligence Brief</h3>
+        <p class="brief-intro">An automated snapshot of the reports currently recorded by NEXUS AI.</p>
+        <div id="decisionBrief" class="brief-grid"><p class="loading-message">Preparing intelligence brief...</p></div>
+        <p id="briefAction" class="brief-action">Analysing available community signals...</p>
+    </section>
+
+    <div class="subsection-heading">
+        <div><span class="eyebrow">SIGNAL PRIORITISATION</span><h3>Priority Hotspots</h3></div>
+        <span class="subsection-note">Ranked by report volume and recent activity</span>
+    </div>
+    <p class="priority-explainer">
+        Prototype screening scores combine relative report volume, a fixed issue-category weighting,
+        and the recency of the latest report. They are not verified environmental-risk measurements
+        or predictions.
+    </p>
+    <div id="hotspots" class="hotspot-grid"><p class="loading-message">Loading intelligence...</p></div>
+
+    <section class="action-recommendations" id="actionRecommendations">
+        <div class="subsection-heading">
+            <div><span class="eyebrow">RULE-BASED DECISION SUPPORT</span><h3>Smart Action Recommendations</h3></div>
+            <span class="subsection-note">Suggested actions based on priority signals</span>
+        </div>
+        <div id="actionRecommendationsList" class="action-grid">
+            <p class="loading-message">Generating recommendations...</p>
+        </div>
+    </section>
+
+    <div class="insights-panel">
+        <div class="insights-heading">
+            <div><span class="eyebrow">PATTERN RECOGNITION</span><h3>Community Insights</h3></div>
+            <span class="insight-symbol">✳</span>
+        </div>
+        <div id="insightsList" class="insights-list"><p class="loading-message">Analysing community signals...</p></div>
+    </div>
+    <p id="scoringNote" class="scoring-note">Prototype indicators based on community report data.</p>
+</section>
+
+<!-- INSTITUTIONAL INTELLIGENCE -->
+<section class="phase2-section">
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">INSTITUTIONAL INTELLIGENCE</span>
+            <h2>Environmental Data Snapshot</h2>
+            <p>Aggregated report distributions and the current scope of the prototype dataset.</p>
+        </div>
+        <button type="button" class="phase2-button secondary" id="institutionRefresh">Update Snapshot ↻</button>
+    </div>
+    <div class="phase2-panel">
+        <div class="system-grid">
+            <div class="system-card"><span>DATASET SCOPE</span><strong id="institutionScope">Loading...</strong></div>
+            <div class="system-card"><span>LOCATION GROUPS</span><strong id="institutionLocations">—</strong></div>
+            <div class="system-card"><span>REVIEW STATUS GROUPS</span><strong id="institutionReviews">—</strong></div>
+        </div>
+        <div id="institutionSummary" class="phase2-muted" style="margin-top:16px">
+            Loading institutional summary...
+        </div>
+        <p id="institutionLimitations" class="phase2-note"></p>
+    </div>
+</section>
+
+<!-- ADMIN VERIFICATION -->
+<section class="phase2-section" id="adminPanel">
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">CONTROLLED ADMINISTRATION</span>
+            <h2>Verification & Review Centre</h2>
+            <p>Authorised reviewers can inspect pending reports, update their status and review report history.</p>
+        </div>
+        <span id="adminConnection" class="connection-indicator">ADMIN LOCKED</span>
+    </div>
+
+    <div class="phase2-panel">
+        <h3>Reviewer Authentication</h3>
+        <p class="phase2-muted">
+            Enter the admin API token configured on the backend. It is kept only in this browser tab's
+            session storage and is never embedded in the website code.
+        </p>
+
+        <div class="phase2-field">
+            <label for="adminToken">ADMIN API TOKEN</label>
+            <input class="admin-input" type="password" id="adminToken"
+                autocomplete="off" placeholder="Enter authorised admin token">
+        </div>
+
+        <div class="phase2-toolbar">
+            <button type="button" class="phase2-button" id="adminLoginBtn">Unlock Review Centre</button>
+            <button type="button" class="phase2-button secondary" id="adminLogoutBtn">Lock / Clear Session</button>
+            <button type="button" class="phase2-button secondary" id="queueRefreshBtn">Refresh Queue ↻</button>
+        </div>
+
+        <p id="adminMessage" class="phase2-message" role="status" aria-live="polite"></p>
+
+        <div id="adminWorkspace" hidden>
+            <div class="subsection-heading">
+                <div><span class="eyebrow">REVIEW WORKFLOW</span><h3>Verification Queue</h3></div>
+                <span class="subsection-note" id="queueCount">Awaiting authentication</span>
+            </div>
+            <div id="adminQueue" class="admin-queue">
+                <p class="empty-state">Unlock the review centre to load the queue.</p>
+            </div>
+        </div>
+
+        <p class="phase2-note">
+            Admin access is protected by the backend. Do not share your token or place it in frontend
+            source code, GitHub, screenshots or public links.
+        </p>
+    </div>
+</section>
+
+<!-- MODULE LINKS -->
+<section class="map-promo">
+    <div><span class="eyebrow">GEOSPATIAL INTELLIGENCE</span><h2>Explore the Signal Map</h2><p>View reported community issues across mapped locations.</p></div>
+    <a href="map.html" class="primary-link">Open Signal Map ↗</a>
+</section>
+
+<section class="map-promo">
+    <div><span class="eyebrow">CLIMATE INTELLIGENCE</span><h2>Explore Climate Hub</h2><p>Discover urban heat patterns, environmental changes, climate risks and air quality intelligence.</p></div>
+    <a href="climate-hub.html" class="primary-link">Open Climate Hub ↗</a>
+</section>
+
+<section class="map-promo">
+    <div><span class="eyebrow">GLOBAL CARBON DATA</span><h2>Explore Carbon Intelligence</h2><p>Explore country-level CO₂ emissions, historical trends, per-capita comparisons and global emissions patterns.</p></div>
+    <a href="carbon-intelligence.html" class="primary-link">Open Carbon Intelligence ↗</a>
+</section>
+
+<section class="map-promo">
+    <div><span class="eyebrow">GEOSPATIAL ROAD NETWORK</span><h2>Explore Road Detection</h2><p>Explore mapped road networks, view road categories, analyse approximate road lengths and export road data.</p></div>
+    <a href="road-detection.html" class="primary-link">Open Road Detection ↗</a>
+</section>
+</main>
+
+<footer>
+    <div class="footer-brand">NEXUS <span>AI</span></div>
+    <p>Turning Local Signals Into Intelligent Community Action.</p>
+    <small>Community-powered intelligence · Prototype</small>
+</footer>
+
+<script>
+"use strict";
+
+/* =========================================================
+   NEXUS AI PHASE 2 — FRONTEND APPLICATION
+   Backend: FastAPI 10.1.0
+   No backend secrets are stored in this file.
+========================================================= */
+
+const API = (() => {
+    const host = window.location.hostname;
+    const local = host === "localhost" || host === "127.0.0.1";
+    return local
+        ? "http://127.0.0.1:8000"
+        : "https://nexus-ai-backend-m9j3.onrender.com";
+})();
+
+const ADMIN_SESSION_KEY = "nexusAdminToken";
+const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
+const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
+
+const $ = id => document.getElementById(id);
+
+let cachedReports = [];
+let cachedIntelligence = null;
+let adminToken = "";
+let adminUnlocked = false;
+let activeEvidenceUrls = [];
+
+function makeElement(tag, className, text) {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    if (text !== undefined && text !== null) element.textContent = String(text);
+    return element;
+}
+
+function setMessage(element, text, type = "") {
+    if (!element) return;
+    element.textContent = text;
+    element.className = element.className
+        .replace(/\b(error|success)\b/g, "")
+        .trim();
+    if (type) element.classList.add(type);
+}
+
+function safeDate(value) {
+    if (!value) return "Date unavailable";
+    const date = new Date(value);
+    return Number.isNaN(date.getTime())
+        ? "Date unavailable"
+        : date.toLocaleString();
+}
+
+function normaliseStatus(value) {
+    return String(value || "Pending").trim();
+}
+
+function statusClass(value) {
+    const status = normaliseStatus(value).toLowerCase();
+    if (status === "verified" || status === "reviewed") return status;
+    if (status === "rejected") return "rejected";
+    return "pending";
+}
+
+function statusBadge(value) {
+    return makeElement(
+        "span",
+        `phase2-status ${statusClass(value)}`,
+        normaliseStatus(value)
+    );
+}
+
+function getAdminHeaders(extra = {}) {
+    return {
+        ...extra,
+        "X-Admin-Token": adminToken
+    };
+}
+
+async function apiRequest(path, options = {}) {
+    const response = await fetch(`${API}${path}`, {
+        ...options,
+        headers: options.headers || {}
+    });
+
+    const contentType = response.headers.get("content-type") || "";
+    let payload = null;
+
+    if (contentType.includes("application/json")) {
+        payload = await response.json();
+    } else {
+        const text = await response.text();
+        payload = text ? {detail: text} : {};
+    }
+
+    if (!response.ok) {
+        const detail = payload?.detail || payload?.message ||
+            `Request failed (${response.status})`;
+        throw new Error(typeof detail === "string" ? detail : JSON.stringify(detail));
+    }
+
+    return payload;
+}
+
+async function apiGet(path) {
+    return apiRequest(path, {method: "GET"});
+}
+
+async function getReports() {
+    const data = await apiGet("/api/reports?limit=500&offset=0");
+    if (Array.isArray(data)) return data;
+    if (Array.isArray(data.reports)) return data.reports;
+    throw new Error("Unexpected reports response from the backend.");
+}
+
+/* =========================================================
+   CONNECTION INDICATORS
+========================================================= */
+
+function setAdminIndicator(online) {
+    const indicator = $("adminConnection");
+    if (!indicator) return;
+
+    indicator.textContent = online ? "ADMIN UNLOCKED" : "ADMIN LOCKED";
+    indicator.className = online
+        ? "connection-indicator online"
+        : "connection-indicator";
+}
+
+async function checkBackendHealth() {
+    const indicator = $("backendConnection");
+
+    try {
+        const data = await apiGet("/api/health");
+
+        if (data.status === "healthy") {
+            indicator.textContent = `BACKEND ONLINE · v${data.version || "—"}`;
+            indicator.className = "connection-indicator online";
+        } else {
+            indicator.textContent = "BACKEND STATUS UNKNOWN";
+            indicator.className = "connection-indicator";
+        }
+    } catch (error) {
+        indicator.textContent = "BACKEND OFFLINE";
+        indicator.className = "connection-indicator offline";
+    }
+}
+
+/* =========================================================
+   DASHBOARD RENDERING
+========================================================= */
+
+function renderIssueDistribution(reports) {
+    const container = $("issueDistribution");
+    container.replaceChildren();
+
+    const counts = {};
+    reports.forEach(report => {
+        const issue = String(report.issue || "Unknown").trim();
+        counts[issue] = (counts[issue] || 0) + 1;
+    });
+
+    const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+
+    if (!entries.length) {
+        container.append(makeElement("p", "empty-state", "No community reports available yet."));
+        return;
+    }
+
+    const max = Math.max(...entries.map(entry => entry[1]));
+
+    entries.forEach(([issue, count]) => {
+        const card = makeElement("article", "metric-card");
+        card.append(
+            makeElement("span", "metric-icon", "◈"),
+            makeElement("p", "", issue.toUpperCase()),
+            makeElement("h2", "", count),
+            makeElement("small", "", `${Math.round(count / reports.length * 100)}% of all reports`)
+        );
+
+        const track = makeElement("div", "score-track");
+        const fill = makeElement("div", "score-fill");
+        fill.style.width = `${count / max * 100}%`;
+        track.append(fill);
+        card.append(track);
+        container.append(card);
+    });
+}
+
+function renderReports(reports) {
+    const container = $("reportsList");
+    container.replaceChildren();
+
+    $("reportCountLabel").textContent = `${reports.length} report(s)`;
+
+    if (!reports.length) {
+        container.append(makeElement("p", "empty-state", "No reports have been submitted yet."));
+        return;
+    }
+
+    reports.slice()
+        .sort((a, b) => Number(b.id || 0) - Number(a.id || 0))
+        .slice(0, 12)
+        .forEach(report => {
+            const card = makeElement("article", "hotspot-card");
+            const top = makeElement("div", "hotspot-top");
+
+            top.append(
+                makeElement("span", "priority-rank", `REPORT #${report.id ?? "—"}`),
+                statusBadge(report.review_status)
+            );
+
+            card.append(
+                top,
+                makeElement("h3", "", report.issue || "Unknown issue"),
+                makeElement("p", "hotspot-location", `⌖ ${report.location || "Unknown location"}`),
+                makeElement("small", "", `Submitted: ${safeDate(report.submitted_at)}`)
+            );
+
+            if (report.description) {
+                card.append(makeElement("p", "report-description", report.description));
+            }
+
+            if (report.image_path || report.image_url) {
+                card.append(makeElement(
+                    "p",
+                    "private-evidence-note",
+                    "Private photo evidence is attached. Access is restricted to authorised reviewers."
+                ));
+            }
+
+            container.append(card);
+        });
+}
+
+function updateDashboard(reports) {
+    const issues = new Set(
+        reports.map(report => String(report.issue || "").trim()).filter(Boolean)
+    );
+
+    const locations = new Set(
+        reports.map(report => String(report.location || "").trim().toLowerCase()).filter(Boolean)
+    );
+
+    const pending = reports.filter(report => {
+        const status = normaliseStatus(report.review_status).toLowerCase();
+        return status === "pending" || status === "pending review" || status === "needs follow-up";
+    }).length;
+
+    $("total").textContent = reports.length;
+    $("locationCount").textContent = locations.size;
+    $("categoryCount").textContent = issues.size;
+    $("pendingCount").textContent = pending;
+
+    renderIssueDistribution(reports);
+    renderReports(reports);
+}
+
+/* =========================================================
+   PRIORITY GROUPING — PROTOTYPE SCREENING INDICATOR
+========================================================= */
+
+function severityWeight(issue) {
+    const value = String(issue || "").toLowerCase();
+    if (value.includes("extreme heat") || value.includes("heat")) return 1.00;
+    if (value.includes("air pollution") || value.includes("air quality")) return 0.90;
+    if (value.includes("waterlogging") || value.includes("flood")) return 0.85;
+    if (value.includes("waste")) return 0.65;
+    return 0.70;
+}
+
+function recencyWeight(dateValue) {
+    if (!dateValue) return 0.45;
+    const date = new Date(dateValue);
+    if (Number.isNaN(date.getTime())) return 0.45;
+
+    const ageDays = Math.max(0, (Date.now() - date.getTime()) / 86400000);
+    if (ageDays <= 7) return 1;
+    if (ageDays <= 30) return 0.8;
+    if (ageDays <= 90) return 0.6;
+    return 0.35;
+}
+
+function buildPriorityGroups(reports) {
+    const groups = new Map();
+
+    reports.forEach(report => {
+        const location = String(report.location || "Unknown location").trim();
+        const issue = String(report.issue || "Unknown issue").trim();
+        const key = `${location.toLocaleLowerCase()}|||${issue.toLocaleLowerCase()}`;
+
+        if (!groups.has(key)) {
+            groups.set(key, {
+                location,
+                issue,
+                count: 0,
+                latest: null,
+                severity: severityWeight(issue),
+                recency: 0
+            });
+        }
+
+        const group = groups.get(key);
+        group.count += 1;
+
+        const submitted = report.submitted_at ? new Date(report.submitted_at) : null;
+        if (submitted && !Number.isNaN(submitted.getTime()) &&
+            (!group.latest || submitted > group.latest)) {
+            group.latest = submitted;
+        }
+    });
+
+    const values = [...groups.values()];
+    const maxCount = Math.max(1, ...values.map(item => item.count));
+
+    values.forEach(item => {
+        item.recency = recencyWeight(item.latest);
+        const volumeScore = item.count / maxCount * 100;
+        const severityScore = item.severity * 100;
+        const recencyScore = item.recency * 100;
+
+        item.score = Math.round(
+            volumeScore * 0.40 +
+            severityScore * 0.35 +
+            recencyScore * 0.25
+        );
+
+        item.level = item.score >= 75
+            ? "HIGH ATTENTION"
+            : item.score >= 55
+                ? "MODERATE ATTENTION"
+                : "LOWER ATTENTION";
+
+        item.levelClass = item.score >= 75
+            ? "high"
+            : item.score >= 55
+                ? "medium"
+                : "low";
+    });
+
+    return values.sort((a, b) => b.score - a.score || b.count - a.count);
+}
+
+function renderPriorityGroups(reports) {
+    const container = $("hotspots");
+    container.replaceChildren();
+
+    const groups = buildPriorityGroups(reports).slice(0, 6);
+
+    if (!groups.length) {
+        container.append(makeElement("p", "empty-state", "No priority signals available yet."));
+        return;
+    }
+
+    groups.forEach((item, index) => {
+        const card = makeElement("article", "priority-score-card");
+        const top = makeElement("div", "hotspot-top");
+
+        top.append(
+            makeElement("span", "priority-rank", `PRIORITY ${String(index + 1).padStart(2, "0")}`),
+            makeElement("span", "concern-tag", `${item.count} report(s)`)
+        );
+
+        const scoreHeader = makeElement("div", "score-header");
+        scoreHeader.append(
+            makeElement("span", "", "PROTOTYPE PRIORITY SCORE"),
+            makeElement("strong", "", `${item.score}/100`)
+        );
+
+        const track = makeElement("div", "score-track");
+        const fill = makeElement("div", "score-fill");
+        fill.style.width = `${item.score}%`;
+        track.append(fill);
+
+        card.append(
+            top,
+            makeElement("h3", "", item.issue),
+            makeElement("p", "priority-meta", `⌖ ${item.location}`),
+            scoreHeader,
+            track,
+            makeElement("span", `priority-label ${item.levelClass}`, item.level),
+            makeElement(
+                "p",
+                "priority-meta",
+                `${item.latest ? `Latest report: ${item.latest.toLocaleDateString()}` : "Report date unavailable"} · ${item.count} report(s) in this issue-location group`
+            )
+        );
+
+        container.append(card);
+    });
+}
+
+/* =========================================================
+   RULE-BASED ACTION RECOMMENDATIONS
+========================================================= */
+
+function getSuggestedAction(issue) {
+    const value = String(issue || "").toLowerCase();
+
+    if (value.includes("waterlogging") || value.includes("flood")) {
+        return {
+            title: "Drainage Assessment",
+            action: "Consider reviewing drainage capacity, identifying water accumulation points and assessing whether maintenance is needed."
+        };
+    }
+
+    if (value.includes("extreme heat") || value.includes("heat")) {
+        return {
+            title: "Urban Heat Mitigation",
+            action: "Consider assessing heat exposure, identifying areas with limited shade and evaluating suitable cooling measures."
+        };
+    }
+
+    if (value.includes("air pollution") || value.includes("air quality")) {
+        return {
+            title: "Air Quality Monitoring",
+            action: "Consider checking local air-quality readings, identifying possible pollution sources and reviewing monitoring coverage."
+        };
+    }
+
+    if (value.includes("waste")) {
+        return {
+            title: "Waste Management Review",
+            action: "Consider reviewing waste collection frequency, checking disposal points and identifying areas that may need better collection coverage."
+        };
+    }
+
+    return {
+        title: "Environmental Assessment",
+        action: "Consider reviewing the reported issue, verifying local conditions and assessing suitable follow-up measures."
+    };
+}
+
+function renderActionRecommendations(reports) {
+    const container = $("actionRecommendationsList");
+    container.replaceChildren();
+
+    const groups = buildPriorityGroups(reports).slice(0, 6);
+
+    if (!groups.length) {
+        container.append(makeElement("p", "empty-state", "No recommendations available yet."));
+        return;
+    }
+
+    groups.forEach(item => {
+        const suggestion = getSuggestedAction(item.issue);
+        const card = makeElement("article", "action-card");
+
+        card.append(
+            makeElement("span", `priority-label ${item.levelClass}`, item.level),
+            makeElement("h4", "", suggestion.title),
+            makeElement("p", "action-location", `⌖ ${item.location} · ${item.issue}`),
+            makeElement("p", "", suggestion.action),
+            makeElement("span", "action-type", `PRIORITY SCORE: ${item.score}/100`)
+        );
+
+        container.append(card);
+    });
+}
+
+/* =========================================================
+   ENVIRONMENTAL INTELLIGENCE BRIEF
+========================================================= */
+
+function renderDecisionBrief(reports) {
+    const container = $("decisionBrief");
+    const action = $("briefAction");
+    container.replaceChildren();
+
+    if (!reports.length) {
+        container.append(makeElement(
+            "p",
+            "empty-state",
+            "No reports yet. Submit the first community signal to generate a brief."
+        ));
+        action.textContent = "The brief will update automatically when new reports are submitted.";
+        return;
+    }
+
+    const issueCounts = new Map();
+    const locationCounts = new Map();
+    let pending = 0;
+
+    reports.forEach(report => {
+        const issue = String(report.issue || "Unknown issue").trim();
+        const location = String(report.location || "Unknown location").trim();
+
+        issueCounts.set(issue, (issueCounts.get(issue) || 0) + 1);
+        locationCounts.set(location, (locationCounts.get(location) || 0) + 1);
+
+        const status = normaliseStatus(report.review_status).toLowerCase();
+        if (status === "pending" || status === "pending review" || status === "needs follow-up") {
+            pending++;
+        }
+    });
+
+    const topIssue = [...issueCounts.entries()].sort((a, b) => b[1] - a[1])[0];
+    const topLocation = [...locationCounts.entries()].sort((a, b) => b[1] - a[1])[0];
+
+    const cards = [
+        {
+            label: "MOST REPORTED ISSUE",
+            value: topIssue[0],
+            detail: `${topIssue[1]} of ${reports.length} reports`
+        },
+        {
+            label: "MOST REPORTED LOCATION",
+            value: topLocation[0],
+            detail: `${topLocation[1]} community signal(s)`
+        },
+        {
+            label: "AWAITING REVIEW",
+            value: String(pending),
+            detail: "Reports marked Pending or Needs follow-up"
+        }
+    ];
+
+    cards.forEach(item => {
+        const card = makeElement("article", "brief-item");
+        card.append(
+            makeElement("span", "", item.label),
+            makeElement("strong", "", item.value),
+            makeElement("p", "", item.detail)
+        );
+        container.append(card);
+    });
+
+    const priority = buildPriorityGroups(reports)[0];
+    let nextStep = "Continue collecting reviewed community reports to strengthen the local picture.";
+
+    if (priority) {
+        nextStep = `Suggested attention: review ${priority.issue.toLowerCase()} signals in ${priority.location}. This group currently has the highest prototype screening score (${priority.score}/100).`;
+    }
+
+    if (pending > 0) nextStep += ` ${pending} report(s) are awaiting review.`;
+    action.textContent = nextStep;
+}
+
+/* =========================================================
+   INTELLIGENCE API
+========================================================= */
+
+async function loadIntelligence(reports = null) {
+    const button = $("refreshBtn");
+    button.disabled = true;
+    button.textContent = "Analysing...";
+
+    try {
+        const [data, currentReports] = await Promise.all([
+            apiGet("/api/intelligence"),
+            reports ? Promise.resolve(reports) : getReports()
+        ]);
+
+        cachedIntelligence = data;
+        const issues = Array.isArray(data.issue_breakdown) ? data.issue_breakdown : [];
+
+        $("intelTotal").textContent = data.total_signals ?? currentReports.length;
+        $("intelLocations").textContent = data.total_locations ?? "—";
+        $("intelGroups").textContent = buildPriorityGroups(currentReports).length;
+        $("intelCategories").textContent = issues.length;
+
+        renderPriorityGroups(currentReports);
+        renderActionRecommendations(currentReports);
+        renderDecisionBrief(currentReports);
+
+        const insights = $("insightsList");
+        insights.replaceChildren();
+
+        issues.forEach((item, index) => {
+            const row = makeElement("div", "insight-item");
+            row.append(
+                makeElement("span", "insight-number", String(index + 1).padStart(2, "0")),
+                makeElement("p", "", `${item.issue || "Unknown issue"}: ${item.count ?? 0} report(s)`)
+            );
+            insights.append(row);
+        });
+
+        if (!issues.length) {
+            insights.append(makeElement("p", "", "No insights available yet."));
+        }
+
+        $("scoringNote").textContent =
+            "Prototype screening indicator only: relative report volume (40%), fixed issue-category weighting (35%) and recency of the latest report (25%). It is not a verified environmental-risk measurement or prediction.";
+
+    } catch (error) {
+        console.error("Intelligence error:", error);
+        $("hotspots").textContent = "Unable to load intelligence. Check the backend connection.";
+        $("insightsList").textContent = "Insights could not be loaded.";
+        $("decisionBrief").textContent = "The intelligence brief could not be generated.";
+        $("briefAction").textContent = "Please check the backend connection and refresh.";
+        throw error;
+    } finally {
+        button.disabled = false;
+        button.textContent = "Refresh Intelligence ↻";
+    }
+}
+
+/* =========================================================
+   INSTITUTIONAL SUMMARY
+========================================================= */
+
+async function loadInstitutionalSummary() {
+    const summaryElement = $("institutionSummary");
+    const limitationsElement = $("institutionLimitations");
+
+    try {
+        const data = await apiGet("/api/institutional/summary");
+        const summary = data.summary || {};
+
+        $("institutionScope").textContent =
+            typeof data.scope === "string" ? data.scope : "Available";
+
+        const locationDistribution = Array.isArray(data.location_distribution)
+            ? data.location_distribution
+            : [];
+
+        const reviewDistribution = Array.isArray(data.review_distribution)
+            ? data.review_distribution
+            : [];
+
+        $("institutionLocations").textContent = locationDistribution.length;
+        $("institutionReviews").textContent = reviewDistribution.length;
+
+        summaryElement.textContent =
+            typeof summary === "string"
+                ? summary
+                : "Institutional summary loaded from the NEXUS AI backend.";
+
+        limitationsElement.textContent =
+            Array.isArray(data.limitations)
+                ? data.limitations.join(" · ")
+                : typeof data.limitations === "string"
+                    ? data.limitations
+                    : "Dataset scope depends on submitted community reports and available geocoding.";
+    } catch (error) {
+        console.error("Institutional summary error:", error);
+        $("institutionScope").textContent = "Unavailable";
+        $("institutionLocations").textContent = "—";
+        $("institutionReviews").textContent = "—";
+        summaryElement.textContent = "Institutional summary could not be loaded.";
+        limitationsElement.textContent = error.message;
+    }
+}
+
+/* =========================================================
+   REPORT SUBMISSION — JSON OR MULTIPART UPLOAD
+========================================================= */
+
+function isValidEmail(email) {
+    if (!email) return true;
+    return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) && email.length <= 254;
+}
+
+function updateCustomIssueField() {
+    const isOther = $("issue").value === "Other";
+    $("customIssueField").hidden = !isOther;
+    $("customIssue").required = isOther;
+
+    if (!isOther) $("customIssue").value = "";
+}
+
+async function submitReport(event) {
+    event.preventDefault();
+
+    const selectedIssue = $("issue").value.trim();
+    const customIssue = $("customIssue").value.trim();
+    const issue = selectedIssue === "Other" ? customIssue : selectedIssue;
+    const location = $("location").value.trim();
+    const description = $("description").value.trim();
+    const reporterEmail = $("reporterEmail").value.trim();
+    const imageFile = $("reportImage").files[0] || null;
+    const message = $("message");
+    const button = $("submitBtn");
+
+    if (!selectedIssue || !location) {
+        setMessage(message, "Please select an issue and enter a location.", "error");
+        return;
+    }
+
+    if (selectedIssue === "Other" && !customIssue) {
+        setMessage(message, "Please describe the environmental issue.", "error");
+        $("customIssue").focus();
+        return;
+    }
+
+    if (issue.length > 120) {
+        setMessage(message, "The issue name must be 120 characters or fewer.", "error");
+        return;
+    }
+
+    if (!isValidEmail(reporterEmail)) {
+        setMessage(message, "Please enter a valid email address or leave the field empty.", "error");
+        $("reporterEmail").focus();
+        return;
+    }
+
+    if (description.length > 2000) {
+        setMessage(message, "The description must be 2,000 characters or fewer.", "error");
+        return;
+    }
+
+    if (imageFile) {
+        if (!ALLOWED_IMAGE_TYPES.includes(imageFile.type)) {
+            setMessage(message, "Please select a JPEG, PNG or WEBP image.", "error");
+            return;
+        }
+
+        if (imageFile.size > MAX_IMAGE_BYTES) {
+            setMessage(message, "The selected image exceeds the 8 MB limit.", "error");
+            return;
+        }
+    }
+
+    button.disabled = true;
+    button.textContent = "Submitting...";
+    setMessage(message, "Sending your report securely...");
+
+    try {
+        let result;
+
+        const reportData = {
+            issue,
+            location,
+            description,
+            reporter_email: reporterEmail || null
+        };
+
+        if (imageFile) {
+            const formData = new FormData();
+            formData.append("issue", issue);
+            formData.append("location", location);
+            formData.append("description", description);
+            formData.append("reporter_email", reporterEmail);
+            if (selectedIssue === "Other") {
+                formData.append("custom_issue", customIssue);
+            }
+            formData.append("image", imageFile);
+
+            result = await apiRequest("/api/reports/upload", {
+                method: "POST",
+                body: formData
+            });
+        } else {
+            if (selectedIssue === "Other") {
+                reportData.custom_issue = customIssue;
+            }
+
+            result = await apiRequest("/api/reports", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify(reportData)
+            });
+        }
+
+        $("reportForm").reset();
+        updateCustomIssueField();
+
+        let confirmation = result.message ||
+            "✓ Report submitted successfully. It is awaiting review.";
+
+        if (result.email_status === "sent") {
+            confirmation += " A confirmation email has been sent.";
+        } else if (reporterEmail && result.email_status === "not_configured") {
+            confirmation += " Email notifications are not configured on the server.";
+        } else if (reporterEmail && result.email_status === "failed") {
+            confirmation += " Your report was saved, but the confirmation email could not be sent.";
+        }
+
+        setMessage(message, confirmation, "success");
+
+        await refreshAll();
+    } catch (error) {
+        console.error("Submission error:", error);
+        setMessage(message, `Could not submit report: ${error.message}`, "error");
+    } finally {
+        button.disabled = false;
+        button.textContent = "Submit Report ↗";
+    }
+}
+
+/* =========================================================
+   ADMIN AUTHENTICATION
+========================================================= */
+
+function loadAdminSession() {
+    try {
+        adminToken = sessionStorage.getItem(ADMIN_SESSION_KEY) || "";
+    } catch (error) {
+        adminToken = "";
+    }
+
+    $("adminToken").value = "";
+    $("adminWorkspace").hidden = true;
+    adminUnlocked = false;
+    setAdminIndicator(false);
+
+    if (adminToken) {
+        setMessage(
+            $("adminMessage"),
+            "A reviewer token is available in this tab. Unlock the review centre to continue."
+        );
+    }
+}
+
+async function unlockAdmin() {
+    const enteredToken = $("adminToken").value.trim() || adminToken;
+
+    if (!enteredToken) {
+        setAdminIndicator(false);
+        setMessage($("adminMessage"), "Enter your admin API token first.", "error");
+        return;
+    }
+
+    adminToken = enteredToken;
+    setMessage($("adminMessage"), "Checking reviewer access...");
+
+    try {
+        await apiRequest("/api/verification/queue?limit=1", {
+            method: "GET",
+            headers: getAdminHeaders()
+        });
+
+        try {
+            sessionStorage.setItem(ADMIN_SESSION_KEY, adminToken);
+        } catch (error) {
+            console.warn("Session storage unavailable.");
+        }
+
+        adminUnlocked = true;
+        setAdminIndicator(true);
+        $("adminWorkspace").hidden = false;
+        $("adminToken").value = "";
+        setMessage($("adminMessage"), "✓ Reviewer access verified. Review centre unlocked.", "success");
+
+        await loadVerificationQueue();
+    } catch (error) {
+        adminUnlocked = false;
+        adminToken = "";
+        setAdminIndicator(false);
+
+        try {
+            sessionStorage.removeItem(ADMIN_SESSION_KEY);
+        } catch (storageError) {}
+
+        $("adminWorkspace").hidden = true;
+        setMessage($("adminMessage"), `Access denied: ${error.message}`, "error");
+    }
+}
+
+function revokeEvidenceUrls() {
+    activeEvidenceUrls.forEach(url => {
+        try {
+            URL.revokeObjectURL(url);
+        } catch (error) {}
+    });
+    activeEvidenceUrls = [];
+
+    document.querySelectorAll(".evidence-preview").forEach(image => {
+        image.removeAttribute("src");
+        image.remove();
+    });
+}
+
+function lockAdmin() {
+    adminToken = "";
+    adminUnlocked = false;
+    setAdminIndicator(false);
+    revokeEvidenceUrls();
+
+    try {
+        sessionStorage.removeItem(ADMIN_SESSION_KEY);
+    } catch (error) {}
+
+    $("adminToken").value = "";
+    $("adminWorkspace").hidden = true;
+    $("queueCount").textContent = "Locked";
+    $("adminQueue").replaceChildren(
+        makeElement("p", "empty-state", "Review centre locked.")
+    );
+
+    setMessage($("adminMessage"), "Reviewer session cleared. The review centre is locked.");
+}
+
+/* =========================================================
+   ADMIN VERIFICATION QUEUE
+========================================================= */
+
+async function loadVerificationQueue() {
+    if (!adminUnlocked || !adminToken) {
+        setAdminIndicator(false);
+        setMessage($("adminMessage"), "Unlock the review centre first.", "error");
+        return;
+    }
+
+    $("queueRefreshBtn").disabled = true;
+    $("queueRefreshBtn").textContent = "Loading...";
+
+    try {
+        const data = await apiRequest("/api/verification/queue?limit=200", {
+            method: "GET",
+            headers: getAdminHeaders()
+        });
+
+        const reports = Array.isArray(data)
+            ? data
+            : Array.isArray(data.reports)
+                ? data.reports
+                : [];
+
+        renderVerificationQueue(reports);
+        $("queueCount").textContent = `${reports.length} item(s) in queue`;
+        setAdminIndicator(true);
+        setMessage($("adminMessage"), "Verification queue updated.", "success");
+    } catch (error) {
+        console.error("Queue error:", error);
+
+        if (/401|403|unauthor|token/i.test(error.message)) {
+            lockAdmin();
+        } else {
+            setMessage($("adminMessage"), `Could not load queue: ${error.message}`, "error");
+        }
+    } finally {
+        $("queueRefreshBtn").disabled = false;
+        $("queueRefreshBtn").textContent = "Refresh Queue ↻";
+    }
+}
+
+function renderVerificationQueue(reports) {
+    const container = $("adminQueue");
+    container.replaceChildren();
+
+    if (!reports.length) {
+        container.append(makeElement(
+            "p",
+            "empty-state",
+            "The verification queue is clear. No Pending or Needs follow-up reports were returned."
+        ));
+        return;
+    }
+
+    reports.forEach(report => {
+        const card = makeElement("article", "admin-report");
+        const top = makeElement("div", "hotspot-top");
+
+        top.append(
+            makeElement("span", "priority-rank", `REPORT #${report.id ?? "—"}`),
+            statusBadge(report.review_status)
+        );
+
+        card.append(
+            top,
+            makeElement("h4", "", report.issue || "Unknown issue"),
+            makeElement("p", "report-meta", `⌖ ${report.location || "Unknown location"}`),
+            makeElement("p", "report-meta", `Submitted: ${safeDate(report.submitted_at)}`)
+        );
+
+        if (report.description) {
+            card.append(makeElement("p", "report-description", report.description));
+        } else {
+            card.append(makeElement("p", "report-meta", "No description provided."));
+        }
+
+        if (report.image_path || report.image_url) {
+            const evidenceNote = makeElement(
+                "p",
+                "private-evidence-note",
+                "Private photo evidence is available to authorised reviewers."
+            );
+            const evidenceButton = makeElement("button", "phase2-button secondary small", "View Private Evidence");
+            evidenceButton.type = "button";
+            evidenceButton.addEventListener("click", () => viewPrivateEvidence(report.id, card));
+            card.append(evidenceNote, evidenceButton);
+        }
+
+        const actions = makeElement("div", "admin-report-actions");
+
+        const statusSelect = document.createElement("select");
+        statusSelect.setAttribute("aria-label", `New status for report ${report.id}`);
+
+        ["Pending", "Reviewed", "Needs follow-up", "Verified", "Rejected"].forEach(status => {
+            const option = document.createElement("option");
+            option.value = status;
+            option.textContent = status;
+            if (normaliseStatus(report.review_status) === status) option.selected = true;
+            statusSelect.append(option);
+        });
+
+        const noteInput = document.createElement("input");
+        noteInput.type = "text";
+        noteInput.maxLength = 1000;
+        noteInput.placeholder = "Optional reviewer note";
+
+        const saveButton = makeElement("button", "phase2-button small", "Save Review");
+        saveButton.type = "button";
+        saveButton.addEventListener("click", () => {
+            updateReportStatus(report.id, statusSelect.value, noteInput.value, saveButton);
+        });
+
+        const historyButton = makeElement("button", "phase2-button secondary small", "View History");
+        historyButton.type = "button";
+        historyButton.addEventListener("click", () => loadReportHistory(report.id, card));
+
+        actions.append(statusSelect, noteInput, saveButton, historyButton);
+        card.append(actions);
+
+        const historyContainer = makeElement("div", "admin-history");
+        historyContainer.hidden = true;
+        historyContainer.id = `history-${report.id}`;
+        card.append(historyContainer);
+
+        container.append(card);
+    });
+}
+
+/* =========================================================
+   ADMIN STATUS UPDATE
+========================================================= */
+
+async function updateReportStatus(reportId, reviewStatus, note, button) {
+    if (!adminUnlocked || !adminToken) {
+        lockAdmin();
+        setMessage($("adminMessage"), "Reviewer session has expired. Unlock again.", "error");
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Saving...";
+
+    try {
+        const result = await apiRequest(`/api/reports/${encodeURIComponent(reportId)}/status`, {
+            method: "PATCH",
+            headers: getAdminHeaders({"Content-Type": "application/json"}),
+            body: JSON.stringify({
+                review_status: reviewStatus,
+                note: note.trim()
+            })
+        });
+
+        let updateMessage = result.message ||
+            `Report #${reportId} updated to ${reviewStatus}.`;
+
+        if (result.email_status === "sent") {
+            updateMessage += " Reporter notification sent.";
+        } else if (result.email_status === "not_configured") {
+            updateMessage += " Email notifications are not configured.";
+        } else if (result.email_status === "failed") {
+            updateMessage += " Status saved, but reporter notification failed.";
+        }
+
+        setMessage($("adminMessage"), updateMessage, "success");
+
+        await Promise.all([
+            loadVerificationQueue(),
+            refreshAll()
+        ]);
+    } catch (error) {
+        console.error("Status update error:", error);
+
+        if (/401|403|unauthor|token/i.test(error.message)) {
+            lockAdmin();
+        }
+
+        setMessage($("adminMessage"), `Could not update report: ${error.message}`, "error");
+    } finally {
+        button.disabled = false;
+        button.textContent = "Save Review";
+    }
+}
+
+/* =========================================================
+   PRIVATE EVIDENCE — TOKEN SENT ONLY AT REQUEST TIME
+========================================================= */
+
+async function viewPrivateEvidence(reportId, card) {
+    if (!adminUnlocked || !adminToken) {
+        setMessage($("adminMessage"), "Unlock reviewer access to view private evidence.", "error");
+        return;
+    }
+
+    try {
+        const response = await fetch(
+            `${API}/api/reports/${encodeURIComponent(reportId)}/image`,
+            {headers: getAdminHeaders()}
+        );
+
+        if (!response.ok) {
+            let message = `Evidence request failed (${response.status}).`;
+            try {
+                const data = await response.json();
+                message = data.detail || message;
+            } catch (error) {}
+            throw new Error(message);
+        }
+
+        const blob = await response.blob();
+        if (!blob.type.startsWith("image/")) {
+            throw new Error("The server did not return an image.");
+        }
+
+        const url = URL.createObjectURL(blob);
+        activeEvidenceUrls.push(url);
+
+        const oldImage = card.querySelector(".evidence-preview");
+        if (oldImage) {
+            const oldUrl = oldImage.dataset.objectUrl;
+            if (oldUrl) {
+                URL.revokeObjectURL(oldUrl);
+                activeEvidenceUrls = activeEvidenceUrls.filter(item => item !== oldUrl);
+            }
+            oldImage.remove();
+        }
+
+        const image = document.createElement("img");
+        image.className = "evidence-preview";
+        image.alt = `Private evidence for report ${reportId}`;
+        image.src = url;
+        image.dataset.objectUrl = url;
+        card.append(image);
+    } catch (error) {
+        if (/401|403|unauthor|token/i.test(error.message)) {
+            lockAdmin();
+        }
+        setMessage($("adminMessage"), `Evidence could not be opened: ${error.message}`, "error");
+    }
+}
+
+/* =========================================================
+   ADMIN REPORT HISTORY
+========================================================= */
+
+async function loadReportHistory(reportId, card) {
+    if (!adminUnlocked || !adminToken) {
+        setMessage($("adminMessage"), "Unlock reviewer access first.", "error");
+        return;
+    }
+
+    const container = card.querySelector(`#history-${CSS.escape(String(reportId))}`);
+    if (!container) return;
+
+    container.hidden = false;
+    container.replaceChildren(makeElement("p", "report-meta", "Loading report history..."));
+
+    try {
+        const data = await apiRequest(`/api/reports/${encodeURIComponent(reportId)}/history`, {
+            method: "GET",
+            headers: getAdminHeaders()
+        });
+
+        const events = Array.isArray(data)
+            ? data
+            : Array.isArray(data.events)
+                ? data.events
+                : [];
+
+        container.replaceChildren();
+
+        if (!events.length) {
+            container.append(makeElement("p", "report-meta", "No history events are available."));
+            return;
+        }
+
+        events.forEach(event => {
+            const row = makeElement("div", "history-row");
+            const status = event.review_status || event.status || event.event_type || "Report event";
+            const actor = event.reviewed_by || event.actor || "System";
+            const note = event.note || event.verification_note || "";
+
+            row.append(
+                makeElement("strong", "", String(status)),
+                makeElement("span", "", ` · ${actor} · ${safeDate(event.created_at || event.timestamp)}`)
+            );
+
+            if (note) row.append(makeElement("p", "report-meta", note));
+            container.append(row);
+        });
+    } catch (error) {
+        if (/401|403|unauthor|token/i.test(error.message)) {
+            lockAdmin();
+        }
+        container.replaceChildren(
+            makeElement("p", "report-meta", `Could not load history: ${error.message}`)
+        );
+    }
+}
+
+/* =========================================================
+   MAIN REFRESH
+========================================================= */
+
+async function refreshAll() {
+    try {
+        const reports = await getReports();
+        cachedReports = reports;
+
+        updateDashboard(reports);
+
+        // Dashboard data remains available even if intelligence fails.
+        try {
+            await loadIntelligence(reports);
+        } catch (intelligenceError) {
+            console.error("Intelligence refresh failed:", intelligenceError);
+        }
+    } catch (error) {
+        console.error("Dashboard refresh error:", error);
+
+        $("total").textContent = "!";
+        $("locationCount").textContent = "—";
+        $("categoryCount").textContent = "—";
+        $("pendingCount").textContent = "—";
+
+        $("reportsList").textContent =
+            `Could not load reports. ${error.message}`;
+
+        $("issueDistribution").textContent =
+            "Could not load issue categories.";
+
+        $("reportCountLabel").textContent = "Connection error";
+    }
+}
+
+/* =========================================================
+   EVENT LISTENERS
+========================================================= */
+
+$("reportForm").addEventListener("submit", submitReport);
+$("refreshBtn").addEventListener("click", refreshAll);
+$("institutionRefresh").addEventListener("click", loadInstitutionalSummary);
+$("adminLoginBtn").addEventListener("click", unlockAdmin);
+$("adminLogoutBtn").addEventListener("click", lockAdmin);
+$("queueRefreshBtn").addEventListener("click", loadVerificationQueue);
+
+$("issue").addEventListener("change", updateCustomIssueField);
+
+$("adminToken").addEventListener("keydown", event => {
+    if (event.key === "Enter") unlockAdmin();
+});
+
+/* =========================================================
+   STARTUP
+========================================================= */
+
+async function initialiseNexus() {
+    loadAdminSession();
+
+    await Promise.allSettled([
+        refreshAll(),
+        loadInstitutionalSummary(),
+        checkBackendHealth()
+    ]);
+
+    // Restore the review centre only if this tab already has a token.
+    if (adminToken) {
+        await unlockAdmin();
+    }
+}
+
+initialiseNexus();
+</script>
+
+<!-- THREE.JS CINEMATIC INTRO — ORIGINAL SCENE AND ANIMATION -->
+<script type="module">
+import * as THREE from
+"https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js";
+
+/* Do not create the 3D scene on repeat visits */
+if (!document.documentElement.classList.contains("nexus-intro-skip")) {
+
+const canvas = document.getElementById("spaceCanvas");
+
+try {
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x01040a);
+
+    const camera = new THREE.PerspectiveCamera(
+        48,
+        innerWidth/innerHeight,
+        0.1,
+        1800
+    );
+
+    camera.position.set(0,0,18);
+
+    const renderer = new THREE.WebGLRenderer({
+        canvas,
+        antialias:true,
+        alpha:false,
+        powerPreference:"high-performance"
+    });
+
+    renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
+    renderer.setSize(innerWidth,innerHeight);
+
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.38;
+
+    const clamp = THREE.MathUtils.clamp;
+
+    /* STAR TEXTURE */
+
+    function makeStarTexture() {
+        const c = document.createElement("canvas");
+        c.width = c.height = 256;
+
+        const ctx = c.getContext("2d");
+
+        const gradient = ctx.createRadialGradient(
+            128,128,0,128,128,128
+        );
+
+        gradient.addColorStop(0,"rgba(255,255,255,1)");
+        gradient.addColorStop(.025,"rgba(255,255,255,1)");
+        gradient.addColorStop(.065,"rgba(255,255,255,.98)");
+        gradient.addColorStop(.13,"rgba(255,248,232,.88)");
+        gradient.addColorStop(.24,"rgba(218,237,255,.58)");
+        gradient.addColorStop(.40,"rgba(155,199,255,.30)");
+        gradient.addColorStop(.62,"rgba(100,157,255,.12)");
+        gradient.addColorStop(1,"rgba(70,130,255,0)");
+
+        ctx.fillStyle = gradient;
+        ctx.fillRect(0,0,256,256);
+
+        return new THREE.CanvasTexture(c);
+    }
+
+    const starTexture = makeStarTexture();
+
+    /* STAR PARTICLE LAYERS */
+
+    const starLayers = [];
+
+    function createStarLayer(
+        count,spreadX,spreadY,depth,pointSize,opacity
+    ) {
+
+        const positions = new Float32Array(count*3);
+        const colors = new Float32Array(count*3);
+
+        const palette = [
+            new THREE.Color(0xffffff),
+            new THREE.Color(0xdceaff),
+            new THREE.Color(0xffe6cc),
+            new THREE.Color(0xbddaff),
+            new THREE.Color(0xf5f1e9)
+        ];
+
+        for(let i=0;i<count;i++) {
+
+            positions[i*3] =
+                (Math.random()-.5)*spreadX;
+
+            positions[i*3+1] =
+                (Math.random()-.5)*spreadY;
+
+            positions[i*3+2] =
+                -Math.random()*depth;
+
+            const colour =
+                palette[Math.floor(Math.random()*palette.length)];
+
+            const brightness = .80+Math.random()*.20;
+
+            colors[i*3] = colour.r*brightness;
+            colors[i*3+1] = colour.g*brightness;
+            colors[i*3+2] = colour.b*brightness;
+        }
+
+        const geometry = new THREE.BufferGeometry();
+
+        geometry.setAttribute(
+            "position",
+            new THREE.BufferAttribute(positions,3)
+        );
+
+        geometry.setAttribute(
+            "color",
+            new THREE.BufferAttribute(colors,3)
+        );
+
+        const material = new THREE.PointsMaterial({
+            size:pointSize,
+            vertexColors:true,
+            transparent:true,
+            opacity,
+            sizeAttenuation:true,
+            depthWrite:false,
+            blending:THREE.AdditiveBlending
+        });
+
+        const points = new THREE.Points(geometry,material);
+
+        scene.add(points);
+
+        starLayers.push({
+            geometry,
+            count,
+            speed:.65+Math.random()*.4
+        });
+    }
+
+    createStarLayer(12000,180,115,420,.12,1);
+    createStarLayer(7000,160,105,360,.19,1);
+    createStarLayer(3500,140,95,300,.27,1);
+
+    /* GLOWING STARS */
+
+    const glowingStars = [];
+
+    const starColours = [
+        0xffffff,
+        0xe5f1ff,
+        0xffe5c8,
+        0xc9e4ff,
+        0xf8f5ed
+    ];
+
+    function addGlowingStar(x,y,z,size,opacity,color) {
+
+        const material = new THREE.SpriteMaterial({
+            map:starTexture,
+            color,
+            transparent:true,
+            opacity,
+            depthWrite:false,
+            blending:THREE.AdditiveBlending
+        });
+
+        const sprite = new THREE.Sprite(material);
+
+        sprite.position.set(x,y,z);
+        sprite.scale.set(size,size,1);
+
+        scene.add(sprite);
+
+        glowingStars.push({
+            sprite,
+            material,
+            baseOpacity:opacity,
+            phase:Math.random()*Math.PI*2,
+            pulse:.45+Math.random()*.8,
+            baseSize:size
+        });
+    }
+
+    for(let i=0;i<2200;i++) {
+
+        const random = Math.random();
+
+        const size =
+            random<.70 ? .30+Math.random()*.45 :
+            random<.94 ? .65+Math.random()*.65 :
+            1.1+Math.random()*.85;
+
+        const colour =
+            starColours[Math.floor(Math.random()*starColours.length)];
+
+        addGlowingStar(
+            (Math.random()-.5)*140,
+            (Math.random()-.5)*95,
+            -5-Math.random()*260,
+            size,
+            .78+Math.random()*.22,
+            colour
+        );
+    }
+
+    for(let i=0;i<300;i++) {
+
+        const size = 1.0+Math.random()*1.1;
+
+        addGlowingStar(
+            (Math.random()-.5)*125,
+            (Math.random()-.5)*85,
+            -12-Math.random()*150,
+            size,
+            .90+Math.random()*.10,
+            i%5===0 ? 0xffe4c5 : 0xffffff
+        );
+    }
+
+    /* DISTANT NEBULA CLOUDS */
+
+    function makeNebulaTexture() {
+
+        const c = document.createElement("canvas");
+        c.width = c.height = 256;
+
+        const ctx = c.getContext("2d");
+
+        const gradient = ctx.createRadialGradient(
+            128,128,4,128,128,128
+        );
+
+        gradient.addColorStop(0,"rgba(95,135,190,.15)");
+        gradient.addColorStop(.35,"rgba(65,100,165,.09)");
+        gradient.addColorStop(.7,"rgba(45,70,125,.03)");
+        gradient.addColorStop(1,"rgba(20,35,70,0)");
+
+        ctx.fillStyle = gradient;
+        ctx.fillRect(0,0,256,256);
+
+        return new THREE.CanvasTexture(c);
+    }
+
+    const nebulaTexture = makeNebulaTexture();
+
+    for(let i=0;i<7;i++) {
+
+        const nebula = new THREE.Sprite(
+            new THREE.SpriteMaterial({
+                map:nebulaTexture,
+                color:i%2 ? 0x8aaedb : 0xb1a1cf,
+                transparent:true,
+                opacity:.30,
+                depthWrite:false,
+                blending:THREE.AdditiveBlending
+            })
+        );
+
+        nebula.position.set(
+            (Math.random()-.5)*85,
+            (Math.random()-.5)*48,
+            -70-Math.random()*100
+        );
+
+        const size = 18+Math.random()*25;
+
+        nebula.scale.set(size,size*.65,1);
+
+        scene.add(nebula);
+    }
+
+    /* DISTANT SOLAR SYSTEM */
+
+    const solarSystem = new THREE.Group();
+
+    solarSystem.position.set(-3.5,1.2,-42);
+
+    scene.add(solarSystem);
+
+    function createOrbit(radius,opacity=.10) {
+
+        const points = [];
+
+        for(let i=0;i<=180;i++) {
+            const angle = i/180*Math.PI*2;
+
+            points.push(
+                new THREE.Vector3(
+                    Math.cos(angle)*radius,
+                    Math.sin(angle)*radius*.42,
+                    0
+                )
+            );
+        }
+
+        const geometry =
+            new THREE.BufferGeometry().setFromPoints(points);
+
+        const material = new THREE.LineBasicMaterial({
+            color:0xc3b7a5,
+            transparent:true,
+            opacity,
+            depthWrite:false
+        });
+
+        solarSystem.add(
+            new THREE.Line(geometry,material)
+        );
+    }
+
+    function createPlanet(
+        radius,color,x,y,z,orbitRadius,speed
+    ) {
+
+        createOrbit(orbitRadius);
+
+        const pivot = new THREE.Group();
+
+        solarSystem.add(pivot);
+
+        const planet = new THREE.Mesh(
+            new THREE.SphereGeometry(radius,48,48),
+            new THREE.MeshStandardMaterial({
+                color,
+                roughness:.92
+            })
+        );
+
+        planet.position.set(x,y,z);
+
+        pivot.add(planet);
+
+        return {planet,speed};
+    }
+
+    const planets = [];
+
+    planets.push(
+        createPlanet(.22,0xaaa39a,3.5,.7,0,3.5,.10)
+    );
+
+    planets.push(
+        createPlanet(.34,0xc5a47a,-5.2,-1.5,-1,5.5,.06)
+    );
+
+    planets.push(
+        createPlanet(.47,0x988475,7.3,2.2,-2,7.5,.04)
+    );
+
+    planets.push(
+        createPlanet(.29,0xaaa39a,-8.5,2.8,-3,9,.08)
+    );
+
+    const saturn = new THREE.Group();
+
+    solarSystem.add(saturn);
+
+    const saturnBody = new THREE.Mesh(
+        new THREE.SphereGeometry(.34,48,48),
+        new THREE.MeshStandardMaterial({
+            color:0xc3aa87,
+            roughness:.9
+        })
+    );
+
+    saturn.add(saturnBody);
+
+    const saturnRing = new THREE.Mesh(
+        new THREE.RingGeometry(.46,.76,96),
+        new THREE.MeshBasicMaterial({
+            color:0xb9a88d,
+            side:THREE.DoubleSide,
+            transparent:true,
+            opacity:.28
+        })
+    );
+
+    saturnRing.rotation.x = Math.PI*.36;
+
+    saturn.add(saturnRing);
+
+    saturn.position.set(-10,-3,-2);
+
+    /* EARTH */
+
+    const earthGroup = new THREE.Group();
+
+    earthGroup.position.set(0,0,-25);
+
+    scene.add(earthGroup);
+
+    const loader = new THREE.TextureLoader();
+
+    const textureRoot =
+        "https://threejs.org/examples/textures/planets/";
+
+    const INDIA_VIEW_ROTATION =
+        THREE.MathUtils.degToRad(-168);
+
+    const earthMaterial = new THREE.MeshPhongMaterial({
+        color:0xffffff,
+        shininess:12,
+        specular:new THREE.Color(0x343b43)
+    });
+
+    const earth = new THREE.Mesh(
+        new THREE.SphereGeometry(2,180,180),
+        earthMaterial
+    );
+
+    earth.rotation.y = INDIA_VIEW_ROTATION;
+
+    earthGroup.add(earth);
+
+    const cloudMaterial = new THREE.MeshPhongMaterial({
+        transparent:true,
+        opacity:.085,
+        depthWrite:false,
+        color:0xffffff
+    });
+
+    const clouds = new THREE.Mesh(
+        new THREE.SphereGeometry(2.014,160,160),
+        cloudMaterial
+    );
+
+    clouds.rotation.y = INDIA_VIEW_ROTATION;
+
+    earthGroup.add(clouds);
+
+    let earthTextureLoaded = false;
+    let cloudTextureLoaded = false;
+    let earthAssetsReady = false;
+
+    function checkEarthAssets() {
+        if (earthTextureLoaded && cloudTextureLoaded) {
+            earthAssetsReady = true;
+        }
+    }
+
+    /* LIGHTING */
+
+    scene.add(
+        new THREE.AmbientLight(0xb7b8bd,.95)
+    );
+
+    scene.add(
+        new THREE.HemisphereLight(
+            0xffe8cb,
+            0x554637,
+            .48
+        )
+    );
+
+    const sunlight = new THREE.DirectionalLight(
+        0xffe0b7,
+        4.5
+    );
+
+    sunlight.position.set(-10,7,-7);
+    sunlight.target.position.copy(earthGroup.position);
+
+    scene.add(sunlight);
+    scene.add(sunlight.target);
+
+    const softFill = new THREE.DirectionalLight(
+        0xffe9d1,
+        .65
+    );
+
+    softFill.position.set(8,-3,-8);
+    softFill.target.position.copy(earthGroup.position);
+
+    scene.add(softFill);
+    scene.add(softFill.target);
+
+    const sunHalo = new THREE.Sprite(
+        new THREE.SpriteMaterial({
+            map:starTexture,
+            color:0xffc783,
+            transparent:true,
+            opacity:.30,
+            depthWrite:false,
+            blending:THREE.AdditiveBlending
+        })
+    );
+
+    sunHalo.position.set(-8,3,-16);
+    sunHalo.scale.set(17,17,1);
+
+    scene.add(sunHalo);
+
+    const sunCore = new THREE.PointLight(
+        0xffd6a8,
+        18,
+        65,
+        2
+    );
+
+    sunCore.position.set(-10,5,-9);
+
+    scene.add(sunCore);
+
+    /* LOAD EARTH TEXTURES */
+
+    loader.load(
+        textureRoot+"earth_atmos_2048.jpg",
+        texture=>{
+
+            texture.colorSpace = THREE.SRGBColorSpace;
+
+            texture.anisotropy =
+                renderer.capabilities.getMaxAnisotropy();
+
+            earthMaterial.map = texture;
+            earthMaterial.needsUpdate = true;
+
+            earthTextureLoaded = true;
+            checkEarthAssets();
+        },
+        undefined,
+        error=>{
+            console.error("Earth texture failed:",error);
+
+            earthTextureLoaded = true;
+            checkEarthAssets();
+        }
+    );
+
+    loader.load(
+        textureRoot+"earth_clouds_1024.png",
+        texture=>{
+
+            texture.colorSpace = THREE.SRGBColorSpace;
+
+            cloudMaterial.map = texture;
+            cloudMaterial.needsUpdate = true;
+
+            cloudTextureLoaded = true;
+            checkEarthAssets();
+        },
+        undefined,
+        error=>{
+            console.error("Cloud texture failed:",error);
+
+            cloudTextureLoaded = true;
+            checkEarthAssets();
+        }
+    );
+
+    /* CINEMATIC ANIMATION */
+
+    const start = performance.now();
+
+    let previousTime = start;
+
+    function smooth(t) {
+        t = clamp(t,0,1);
+        return t*t*(3-2*t);
+    }
+
+    function easeOut(t) {
+        t = clamp(t,0,1);
+        return 1-Math.pow(1-t,3);
+    }
+
+    function animate(now) {
+
+        requestAnimationFrame(animate);
+
+        const elapsed = (now-start)/1000;
+
+        const delta = Math.min(
+            (now-previousTime)/1000,
+            .04
+        );
+
+        previousTime = now;
+
+        let speed;
+
+        if(elapsed<1.2) {
+
+            speed = THREE.MathUtils.lerp(
+                1,13,easeOut(elapsed/1.2)
+            );
+
+        } else if(elapsed<3) {
+
+            speed = 13;
+
+        } else if(elapsed<4.2) {
+
+            speed = THREE.MathUtils.lerp(
+                13,.4,smooth((elapsed-3)/1.2)
+            );
+
+        } else {
+
+            speed = .15;
+        }
+
+        /* MOVING STAR PARTICLES */
+
+        starLayers.forEach(layer=>{
+
+            const positions =
+                layer.geometry.attributes.position.array;
+
+            for(let i=0;i<layer.count;i++) {
+
+                const p = i*3;
+
+                positions[p+2] +=
+                    speed*layer.speed*delta;
+
+                if(positions[p+2] > camera.position.z+2) {
+
+                    positions[p] =
+                        (Math.random()-.5)*155;
+
+                    positions[p+1] =
+                        (Math.random()-.5)*100;
+
+                    positions[p+2] =
+                        -320-Math.random()*80;
+                }
+            }
+
+            layer.geometry.attributes.position.needsUpdate = true;
+        });
+
+        /* STAR TWINKLING */
+
+        glowingStars.forEach(item=>{
+
+            const pulse =
+                .72+Math.sin(
+                    elapsed*item.pulse+item.phase
+                )*.28;
+
+            item.material.opacity =
+                item.baseOpacity*pulse;
+
+            const size =
+                item.baseSize*(.96+.05*pulse);
+
+            item.sprite.scale.set(size,size,1);
+        });
+
+        /* PLANET ROTATION */
+
+        solarSystem.rotation.z += delta*.002;
+
+        planets.forEach(item=>{
+            item.planet.rotation.y += delta*item.speed;
+        });
+
+        saturn.rotation.y += delta*.02;
+
+        /* WARM SUNLIGHT MOVEMENT */
+
+        const lightProgress = smooth(elapsed/3.2);
+
+        sunlight.position.x =
+            THREE.MathUtils.lerp(-10,-7,lightProgress);
+
+        sunlight.position.y =
+            THREE.MathUtils.lerp(7,4.5,lightProgress);
+
+        sunlight.position.z =
+            THREE.MathUtils.lerp(-7,-5,lightProgress);
+
+        sunCore.position.x =
+            THREE.MathUtils.lerp(-10,-5,lightProgress);
+
+        sunCore.position.y =
+            THREE.MathUtils.lerp(5,2.5,lightProgress);
+
+        sunCore.position.z =
+            THREE.MathUtils.lerp(-9,-7,lightProgress);
+
+        sunHalo.position.x =
+            THREE.MathUtils.lerp(-8,-3,lightProgress);
+
+        sunHalo.position.y =
+            THREE.MathUtils.lerp(3,1.5,lightProgress);
+
+        sunHalo.material.opacity =
+            .30*(1-smooth((elapsed-3)/1.5));
+
+        /* CAMERA JOURNEY */
+
+        if(elapsed<1.7) {
+
+            const t = smooth(elapsed/1.7);
+
+            camera.position.z = 18-t*8;
+
+            camera.position.x =
+                Math.sin(elapsed*.7)*.1;
+
+            camera.position.y =
+                Math.cos(elapsed*.6)*.06;
+
+        } else if(elapsed<4.8) {
+
+            const t = smooth((elapsed-1.7)/3.1);
+
+            camera.position.z = 10-t*19;
+
+            camera.position.x =
+                Math.sin(elapsed*.35)*.08;
+
+            camera.position.y =
+                Math.cos(elapsed*.3)*.05;
+
+        } else {
+
+            const t = smooth((elapsed-4.8)/1.7);
+
+            camera.position.z = -9-t*9.5;
+
+            camera.position.x = 0;
+            camera.position.y = 0;
+        }
+
+        camera.lookAt(0,0,-25);
+
+        /* SMOOTH EARTH REVEAL — ORIGINAL TIMING */
+
+        const earthProgress = earthAssetsReady
+            ? smooth((elapsed-3.2)/2.8)
+            : 0;
+
+        earthGroup.scale.setScalar(
+            .001+earthProgress
+        );
+
+        if(elapsed>6) {
+            earth.rotation.y += delta*.0008;
+            clouds.rotation.y += delta*.0015;
+        }
+
+        renderer.render(scene,camera);
+    }
+
+    requestAnimationFrame(animate);
+
+    /* RESPONSIVE RENDERER */
+
+    window.addEventListener("resize",()=>{
+
+        camera.aspect = innerWidth/innerHeight;
+
+        camera.updateProjectionMatrix();
+
+        renderer.setSize(innerWidth,innerHeight);
+
+        renderer.setPixelRatio(
+            Math.min(devicePixelRatio,1.7)
+        );
+    });
+
+} catch(error) {
+
+    console.error("NEXUS intro error:",error);
+}
+
+} // END FIRST-VISIT CONDITION
+</script>
+
+<!-- INTRO EXIT — ORIGINAL TIMING PRESERVED -->
+<script>
+const introElement = document.getElementById("nexusIntro");
+
+if (!document.documentElement.classList.contains("nexus-intro-skip")) {
+
+    setTimeout(() => {
+        introElement?.classList.add("finished");
+    }, 14000);
+
+    setTimeout(() => {
+        introElement?.remove();
+    }, 15600);
+
+}
+</script>
+
+</body>
+</html>

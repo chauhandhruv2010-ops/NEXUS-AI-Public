@@ -1,0 +1,1089 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Carbon Intelligence | NEXUS AI</title>
+
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+
+<style>
+:root {
+    --bg:#070B18;
+    --panel:#0D1629;
+    --panel2:#121F36;
+    --text:#EDF5FF;
+    --muted:#91A4C0;
+    --cyan:#19D8FF;
+    --cyan-soft:#35DFFF;
+    --violet:#9278FF;
+    --border:rgba(111,151,207,.16);
+}
+* {box-sizing:border-box}
+body {
+    margin:0;
+    background:
+        radial-gradient(ellipse at 10% 0%,rgba(25,216,255,.075),transparent 35%),
+        radial-gradient(ellipse at 90% 10%,rgba(146,120,255,.07),transparent 32%),
+        var(--bg);
+    color:var(--text);
+    font-family:Arial,sans-serif;
+}
+.page {max-width:1450px;margin:auto;padding:28px}
+.header {
+    display:flex;justify-content:space-between;align-items:center;
+    gap:20px;flex-wrap:wrap;margin-bottom:25px;
+}
+.brand {
+    color:var(--cyan);font-size:13px;letter-spacing:2px;
+    font-weight:bold;text-shadow:0 0 18px rgba(25,216,255,.3)
+}
+h1 {
+    font-size:32px;margin:9px 0;
+    background:linear-gradient(100deg,#fff 15%,var(--cyan) 65%,var(--violet));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.subtitle {color:var(--muted);line-height:1.6}
+.live-tag {
+    border:1px solid rgba(25,216,255,.3);
+    color:var(--cyan);
+    background:rgba(25,216,255,.055);
+    padding:9px 14px;border-radius:30px;font-size:12px;
+    box-shadow:0 0 20px rgba(25,216,255,.06)
+}
+.stats {
+    display:grid;grid-template-columns:repeat(4,1fr);
+    gap:15px;margin:24px 0;
+}
+.card,.panel {
+    background:linear-gradient(145deg,rgba(16,29,51,.96),rgba(10,19,36,.98));
+    border:1px solid var(--border);
+    border-radius:15px;padding:19px;
+    box-shadow:0 12px 35px rgba(0,0,0,.13);
+}
+.card {
+    transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease;
+}
+.card:hover {
+    transform:translateY(-3px);
+    border-color:rgba(25,216,255,.35);
+    box-shadow:0 12px 35px rgba(25,216,255,.07);
+}
+.stat-label {color:var(--muted);font-size:13px}
+.stat-value {
+    font-size:27px;font-weight:bold;margin:12px 0 5px;
+    color:var(--cyan);
+    text-shadow:0 0 18px rgba(25,216,255,.13)
+}
+.stat-note {font-size:12px;color:var(--muted)}
+.section-title {font-size:19px;margin:0 0 7px}
+.section-desc {font-size:13px;color:var(--muted);margin:0 0 17px;line-height:1.5}
+.main-grid {
+    display:grid;grid-template-columns:minmax(0,1.7fr) minmax(280px,.8fr);
+    gap:18px;margin-bottom:18px;
+}
+#worldMap {
+    width:100%;height:510px;border-radius:12px;
+    background:#101b30;z-index:1;overflow:hidden;
+    border:1px solid var(--border);
+}
+.map-legend {
+    display:flex;gap:13px;flex-wrap:wrap;
+    margin-top:15px;font-size:11px;color:var(--muted);
+}
+.legend-item {display:flex;align-items:center;gap:6px}
+.dot {width:11px;height:11px;border-radius:3px}
+.country-box {
+    background:linear-gradient(145deg,#14243d,#101a30);
+    border:1px solid var(--border);
+    border-radius:12px;padding:18px;min-height:180px;
+}
+.country-box h3 {margin:0 0 13px;font-size:19px}
+.country-number {
+    font-size:29px;font-weight:bold;color:var(--cyan);
+    text-shadow:0 0 18px rgba(25,216,255,.18)
+}
+.country-detail {color:var(--muted);font-size:13px;line-height:1.8;margin-top:10px}
+select,input {
+    background:#0A1427;color:var(--text);
+    border:1px solid rgba(111,151,207,.22);
+    padding:12px;border-radius:8px;width:100%;outline:none;
+    transition:border-color .2s,box-shadow .2s;
+}
+select:focus,input:focus {
+    border-color:var(--cyan);
+    box-shadow:0 0 0 3px rgba(25,216,255,.09);
+}
+select option {background:#0D1629;color:#EDF5FF}
+label {display:block;color:var(--muted);font-size:12px;margin:13px 0 7px}
+button {
+    border:1px solid rgba(25,216,255,.3);
+    background:linear-gradient(110deg,#087FAD,#1765B5);
+    color:#fff;font-weight:bold;
+    padding:11px 16px;border-radius:8px;cursor:pointer;
+    transition:all .2s;
+    box-shadow:0 5px 18px rgba(25,216,255,.12);
+}
+button:hover {
+    transform:translateY(-2px);
+    background:linear-gradient(110deg,#099BCB,#3679D8);
+    box-shadow:0 8px 25px rgba(25,216,255,.2);
+}
+.chart-grid {
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:18px;margin:18px 0;
+}
+.chart-wrap {height:280px;position:relative}
+.compare-row {display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.calculator-grid {display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.result {
+    background:linear-gradient(145deg,#14243d,#101a30);
+    border:1px solid var(--border);
+    padding:17px;border-radius:10px;margin-top:15px;
+}
+.result strong {
+    font-size:26px;color:var(--cyan);
+    text-shadow:0 0 15px rgba(25,216,255,.15)
+}
+.status {
+    padding:12px 14px;border-radius:9px;
+    background:#111F35;border:1px solid var(--border);
+    color:var(--muted);font-size:13px;margin:14px 0;line-height:1.5;
+}
+.status.error {color:#FF9BBA;border:1px solid rgba(255,100,140,.3)}
+.status.success {
+    color:var(--cyan);
+    border-color:rgba(25,216,255,.25);
+    background:rgba(25,216,255,.055)
+}
+.source {color:var(--muted);font-size:12px;line-height:1.7;margin-top:20px}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip {
+    background:#101D33;color:#EDF5FF;
+    border:1px solid rgba(25,216,255,.2);
+}
+.leaflet-popup-content {line-height:1.7}
+.leaflet-container a {color:var(--cyan)}
+.leaflet-tooltip.state-tooltip {
+    background:#101D33;color:white;
+    border:1px solid var(--cyan);
+    box-shadow:0 2px 15px rgba(0,0,0,.5);
+    font-size:12px;
+}
+.footer {text-align:center;color:var(--muted);font-size:12px;padding:25px 0 5px}
+
+@media(max-width:900px) {
+    .stats {grid-template-columns:repeat(2,1fr)}
+    .main-grid {grid-template-columns:1fr}
+}
+@media(max-width:600px) {
+    .page {padding:15px}
+    h1 {font-size:25px}
+    .chart-grid,.calculator-grid,.compare-row {grid-template-columns:1fr}
+    #worldMap {height:390px}
+    .stats {gap:9px}
+    .stat-value {font-size:21px}
+}
+</style>
+</head>
+
+<body>
+<div class="page">
+
+<header class="header">
+    <div>
+        <div class="brand">NEXUS AI / CLIMATE INTELLIGENCE</div>
+        <h1>Carbon Intelligence</h1>
+        <p class="subtitle">Explore global CO₂ emissions, compare countries and understand carbon trends through data-driven intelligence.</p>
+    </div>
+    <div class="live-tag">● GLOBAL DATA EXPLORER</div>
+</header>
+
+<div id="loadingStatus" class="status">Loading global emissions data and world map...</div>
+
+<section class="stats">
+    <div class="card">
+        <div class="stat-label">Global CO₂ emissions</div>
+        <div class="stat-value" id="globalEmissions">--</div>
+        <div class="stat-note">Million tonnes · latest available year</div>
+    </div>
+    <div class="card">
+        <div class="stat-label">Countries / regions</div>
+        <div class="stat-value" id="countryCount">--</div>
+        <div class="stat-note">With available emissions data</div>
+    </div>
+    <div class="card">
+        <div class="stat-label">Highest emitting country</div>
+        <div class="stat-value" id="topCountry">--</div>
+        <div class="stat-note" id="topCountryValue">Awaiting data</div>
+    </div>
+    <div class="card">
+        <div class="stat-label">Dataset year</div>
+        <div class="stat-value" id="dataYear">--</div>
+        <div class="stat-note">Latest year in the dataset</div>
+    </div>
+</section>
+
+<section class="main-grid">
+    <div class="panel">
+        <h2 class="section-title">Global Carbon Emissions Map</h2>
+        <p class="section-desc">Explore country boundaries and Indian state boundaries. Select a country to view its emissions data.</p>
+        <div id="worldMap"></div>
+        <div class="map-legend">
+            <div class="legend-item"><span class="dot" style="background:#263B78"></span>Under 100 Mt</div>
+            <div class="legend-item"><span class="dot" style="background:#176FAD"></span>100–500 Mt</div>
+            <div class="legend-item"><span class="dot" style="background:#19B8D8"></span>500–1,000 Mt</div>
+            <div class="legend-item"><span class="dot" style="background:#8272D9"></span>1,000–2,000 Mt</div>
+            <div class="legend-item"><span class="dot" style="background:#B28BFF"></span>Above 2,000 Mt</div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h2 class="section-title">Country Intelligence</h2>
+        <p class="section-desc">Select a country from the map or dropdown.</p>
+
+        <label for="countrySelect">Choose country</label>
+        <select id="countrySelect"><option value="">Loading countries...</option></select>
+
+        <div class="country-box" style="margin-top:17px">
+            <h3 id="selectedCountry">Select a country</h3>
+            <div class="country-number" id="selectedEmission">--</div>
+            <div class="country-detail" id="selectedDetails">Country emissions information will appear here.</div>
+        </div>
+
+        <div style="margin-top:18px">
+            <h3 class="section-title">Compare Countries</h3>
+            <p class="section-desc">Compare annual CO₂ emissions of two countries.</p>
+            <div class="compare-row">
+                <div>
+                    <label>Country A</label>
+                    <select id="compareA"></select>
+                </div>
+                <div>
+                    <label>Country B</label>
+                    <select id="compareB"></select>
+                </div>
+            </div>
+            <div class="result" id="comparisonResult">Select two countries to compare.</div>
+        </div>
+    </div>
+</section>
+
+<section class="chart-grid">
+    <div class="panel">
+        <h2 class="section-title">Historical Emissions Trend</h2>
+        <p class="section-desc">Annual CO₂ emissions over time for the selected country.</p>
+        <div class="chart-wrap"><canvas id="trendChart"></canvas></div>
+    </div>
+    <div class="panel">
+        <h2 class="section-title">Top Global Emitters</h2>
+        <p class="section-desc">Countries with the highest emissions in the latest available year.</p>
+        <div class="chart-wrap"><canvas id="topChart"></canvas></div>
+    </div>
+    <div class="panel">
+        <h2 class="section-title">Global Emissions Distribution</h2>
+        <p class="section-desc">Share of emissions among the leading emitters.</p>
+        <div class="chart-wrap"><canvas id="distributionChart"></canvas></div>
+    </div>
+    <div class="panel">
+        <h2 class="section-title">Per Capita Emissions</h2>
+        <p class="section-desc">Annual CO₂ emissions per person for the selected country.</p>
+        <div class="chart-wrap"><canvas id="perCapitaChart"></canvas></div>
+    </div>
+</section>
+
+<section class="panel" style="margin-top:18px">
+    <h2 class="section-title">Personal Carbon Footprint Estimator</h2>
+    <p class="section-desc">Estimate an approximate annual footprint from everyday activities. This is an educational estimate, not a measured personal footprint.</p>
+
+    <div class="calculator-grid">
+        <div>
+            <label>Monthly electricity usage (kWh)</label>
+            <input type="number" id="electricity" min="0" value="150">
+
+            <label>Monthly car travel (km)</label>
+            <input type="number" id="carDistance" min="0" value="300">
+
+            <label>Monthly public transport travel (km)</label>
+            <input type="number" id="publicDistance" min="0" value="150">
+
+            <label>Flights per year (short-haul equivalent)</label>
+            <input type="number" id="flights" min="0" value="0">
+
+            <button onclick="calculateFootprint()" style="margin-top:16px">Calculate estimate</button>
+        </div>
+        <div class="result" id="footprintResult">
+            <div class="stat-label">Estimated annual footprint</div>
+            <strong>-- tonnes</strong>
+            <p class="country-detail">Enter your activity estimates and calculate your approximate annual footprint.</p>
+        </div>
+    </div>
+</section>
+
+<div class="source">
+    <strong>Data & methodology</strong><br>
+    Annual territorial CO₂ emissions data: Our World in Data, based on the Global Carbon Project.
+    Per-capita figures are shown separately where available. Values are annual estimates, not real-time measurements.
+    Country boundaries: Geo Countries dataset. Indian state boundaries: GeoHacker India GeoJSON.
+    <br><br>
+    CO₂ emissions do not include every greenhouse gas or every component of an individual's environmental footprint.
+</div>
+
+<div class="footer">NEXUS AI · Climate Intelligence Platform</div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+const ANNUAL_URLS = [
+ "https://ourworldindata.org/grapher/annual-co2-emissions-per-country.csv?v=1&csvType=full&useColumnShortNames=false",
+ "https://ourworldindata.org/grapher/annual-co2-emissions-per-country.csv"
+];
+
+const PER_CAPITA_URLS = [
+ "https://ourworldindata.org/grapher/co-emissions-per-capita.csv?v=1&csvType=full&useColumnShortNames=false",
+ "https://ourworldindata.org/grapher/co-emissions-per-capita.csv"
+];
+
+const GEO_URL =
+ "https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries.geojson";
+
+const INDIA_STATES_URL =
+ "https://raw.githubusercontent.com/geohacker/india/master/state/india_state.geojson";
+
+let annualRows = [];
+let perCapitaRows = [];
+let latestYear = null;
+let countryLatest = {};
+let countryHistory = {};
+let perCapitaLatest = {};
+let map;
+let geoLayer;
+let indiaStatesLayer;
+let indiaBounds = null;
+let selectedName = "";
+let charts = {};
+
+const aliases = {
+ "united states":"United States",
+ "united states of america":"United States",
+ "usa":"United States",
+ "russia":"Russia",
+ "russian federation":"Russia",
+ "south korea":"South Korea",
+ "republic of korea":"South Korea",
+ "north korea":"North Korea",
+ "iran":"Iran",
+ "iran islamic republic of":"Iran",
+ "viet nam":"Vietnam",
+ "czechia":"Czechia",
+ "czech republic":"Czechia",
+ "turkiye":"Turkey",
+ "turkey":"Turkey",
+ "bolivia":"Bolivia",
+ "venezuela":"Venezuela",
+ "tanzania":"Tanzania",
+ "syria":"Syria",
+ "moldova":"Moldova",
+ "laos":"Laos",
+ "brunei":"Brunei",
+ "ivory coast":"Cote d Ivoire",
+ "cote d ivoire":"Cote d Ivoire",
+ "democratic republic of the congo":"Democratic Republic of Congo",
+ "democratic republic of congo":"Democratic Republic of Congo",
+ "republic of the congo":"Congo",
+ "congo":"Congo",
+ "dr congo":"Democratic Republic of Congo",
+ "palestine":"Palestine",
+ "eswatini":"Eswatini",
+ "swaziland":"Eswatini",
+ "north macedonia":"North Macedonia",
+ "myanmar":"Myanmar",
+ "burma":"Myanmar",
+ "republic of the union of myanmar":"Myanmar",
+ "egypt arab republic":"Egypt",
+ "venezuela bolivarian republic of":"Venezuela",
+ "lao peoples democratic republic":"Laos",
+ "syrian arab republic":"Syria",
+ "kyrgyz republic":"Kyrgyzstan",
+ "slovak republic":"Slovakia",
+ "bahamas the":"Bahamas",
+ "gambia the":"Gambia"
+};
+
+function normalise(value) {
+    return String(value || "")
+        .replace(/^\uFEFF/, "")
+        .replace(/₂/g, "2")
+        .replace(/₃/g, "3")
+        .replace(/²/g, "2")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g,"")
+        .replace(/&/g,"and")
+        .replace(/[^a-z0-9]+/g," ")
+        .trim();
+}
+
+function canonicalName(name) {
+    const n = normalise(name);
+    return aliases[n] || String(name || "").trim();
+}
+
+function getColumn(row, matcher) {
+    return Object.keys(row || {}).find(key => matcher(normalise(key))) || null;
+}
+
+function getYear(row) {
+    const key = getColumn(row, k => k === "year");
+    return key ? Number(row[key]) : NaN;
+}
+
+function getEntity(row) {
+    const key = getColumn(row, k => k === "entity");
+    return key ? String(row[key]).trim() : "";
+}
+
+function getCode(row) {
+    const key = getColumn(row, k => k === "code");
+    return key ? String(row[key]).trim() : "";
+}
+
+function getValue(row, kind) {
+    const keys = Object.keys(row || {});
+    let key = null;
+
+    if (kind === "annual") {
+        key = keys.find(k => {
+            const n = normalise(k);
+            return n.includes("co2") && n.includes("emissions") &&
+                   !n.includes("per capita") && !n.includes("per person");
+        });
+
+        if (!key) {
+            key = keys.find(k => {
+                const n = normalise(k);
+                return n.includes("annual") && n.includes("co2") &&
+                       !n.includes("per capita");
+            });
+        }
+    } else {
+        key = keys.find(k => {
+            const n = normalise(k);
+            return n.includes("co2") && n.includes("emissions") &&
+                   (n.includes("per capita") || n.includes("per person"));
+        });
+
+        if (!key) {
+            key = keys.find(k => {
+                const n = normalise(k);
+                return n.includes("per capita") &&
+                       (n.includes("co2") || n.includes("carbon"));
+            });
+        }
+    }
+
+    if (!key) return NaN;
+
+    const value = Number(row[key]);
+    return Number.isFinite(value) ? value : NaN;
+}
+
+async function fetchCSV(urls, kind) {
+    let lastError = null;
+
+    for (const url of urls) {
+        try {
+            const response = await fetch(url, {cache:"no-store"});
+            if (!response.ok) throw new Error("HTTP " + response.status);
+
+            const text = await response.text();
+            const parsed = Papa.parse(text, {
+                header:true,
+                dynamicTyping:false,
+                skipEmptyLines:true
+            });
+
+            if (!parsed.data || !parsed.data.length) {
+                throw new Error("CSV contains no data");
+            }
+
+            const test = parsed.data.find(row =>
+                getEntity(row) && Number.isFinite(getYear(row))
+            );
+
+            if (!test) {
+                throw new Error("Could not identify Entity and Year columns.");
+            }
+
+            if (!Number.isFinite(getValue(test, kind))) {
+                throw new Error("Could not identify emissions value column.");
+            }
+
+            console.log(kind + " dataset loaded:", Object.keys(test));
+            return parsed.data;
+
+        } catch (error) {
+            lastError = error;
+            console.warn("Dataset attempt failed:", url, error);
+        }
+    }
+
+    throw lastError || new Error("Unable to load dataset");
+}
+
+function buildAnnualData(rows) {
+    annualRows = rows;
+    countryLatest = {};
+    countryHistory = {};
+    latestYear = null;
+
+    rows.forEach(row => {
+        const entity = getEntity(row);
+        const year = getYear(row);
+        const value = getValue(row,"annual");
+
+        if (!entity || !Number.isFinite(year) || !Number.isFinite(value)) return;
+
+        const name = canonicalName(entity);
+        if (!countryHistory[name]) countryHistory[name] = [];
+
+        countryHistory[name].push({year,value});
+
+        if (latestYear === null || year > latestYear) latestYear = year;
+    });
+
+    Object.keys(countryHistory).forEach(name => {
+        countryHistory[name].sort((a,b) => a.year-b.year);
+        const latest = countryHistory[name].filter(x => x.year === latestYear);
+
+        if (latest.length) {
+            countryLatest[name] = latest[latest.length-1].value;
+        } else {
+            const history = countryHistory[name];
+            countryLatest[name] = history[history.length-1].value;
+        }
+    });
+}
+
+function buildPerCapitaData(rows) {
+    perCapitaRows = rows;
+    perCapitaLatest = {};
+
+    rows.forEach(row => {
+        const name = canonicalName(getEntity(row));
+        const year = getYear(row);
+        const value = getValue(row,"percapita");
+
+        if (!name || !Number.isFinite(year) || !Number.isFinite(value)) return;
+
+        if (!perCapitaLatest[name] || year > perCapitaLatest[name].year) {
+            perCapitaLatest[name] = {year,value};
+        }
+    });
+}
+
+function formatMt(value) {
+    if (!Number.isFinite(value)) return "--";
+    return (value / 1000000).toLocaleString("en-US", {
+        maximumFractionDigits:1
+    }) + " Mt";
+}
+
+/* Midnight navy, electric cyan and subtle violet emissions scale */
+function colourFor(value) {
+    const mt = value / 1000000;
+
+    if (mt < 100) return "#263B78";
+    if (mt < 500) return "#176FAD";
+    if (mt < 1000) return "#19B8D8";
+    if (mt < 2000) return "#8272D9";
+    return "#B28BFF";
+}
+
+function setStatus(message, type="") {
+    const box = document.getElementById("loadingStatus");
+    box.textContent = message;
+    box.className = "status " + type;
+}
+
+/* OpenStreetMap tiles - no API key required */
+function initMap() {
+    map = L.map("worldMap", {
+        worldCopyJump:true,
+        minZoom:1,
+        maxZoom:18
+    }).setView([20,0],2);
+
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+        subdomains:["a","b","c"],
+        minZoom:1,
+        maxZoom:19,
+        maxNativeZoom:19
+    }).addTo(map);
+}
+
+function featureName(feature) {
+    const p = feature.properties || {};
+    return p.ADMIN || p.name || p.NAME || p.ADMIN_NAME || p.name_en || "";
+}
+
+function findCountryValue(name) {
+    const target = normalise(canonicalName(name));
+    const direct = countryLatest[canonicalName(name)];
+
+    if (Number.isFinite(direct)) return direct;
+
+    const match = Object.keys(countryLatest).find(k =>
+        normalise(canonicalName(k)) === target
+    );
+
+    return match ? countryLatest[match] : null;
+}
+
+/* Visible country emissions overlay */
+function styleFeature(feature) {
+    const value = findCountryValue(featureName(feature));
+
+    return {
+        fillColor: value === null ? "#26344E" : colourFor(value),
+        weight: 0.7,
+        opacity: 0.85,
+        color: "#7186A8",
+        fillOpacity: value === null ? 0.04 : 0.42
+    };
+}
+
+function countryPopup(name,value) {
+    const per = perCapitaLatest[canonicalName(name)];
+
+    return `
+        <div style="min-width:190px">
+            <strong style="font-size:16px">${name}</strong><br>
+            <span style="color:#19D8FF;font-size:20px;font-weight:bold">
+                ${value === null ? "No data" : formatMt(value)}
+            </span><br>
+            <span>Annual CO₂ emissions</span><br>
+            <span>Dataset year: ${latestYear || "--"}</span><br>
+            <span>Per capita: ${per ? per.value.toFixed(2)+" tonnes" : "Not available"}</span>
+        </div>`;
+}
+
+/* Country boundaries and interactive emissions shading */
+function drawCountries(geojson) {
+    if (geoLayer) map.removeLayer(geoLayer);
+
+    geoLayer = L.geoJSON(geojson, {
+        style:styleFeature,
+        onEachFeature:(feature,layer) => {
+            const name = featureName(feature);
+            const value = findCountryValue(name);
+
+            layer.bindPopup(countryPopup(name,value));
+
+            layer.on({
+                mouseover:e => {
+                    e.target.setStyle({
+                        weight:1.8,
+                        color:"#19D8FF",
+                        fillOpacity:0.58
+                    });
+                    e.target.bringToFront();
+                },
+                mouseout:e => geoLayer.resetStyle(e.target),
+                click:() => showCountry(name)
+            });
+        }
+    }).addTo(map);
+
+    map.fitBounds(geoLayer.getBounds(), {padding:[10,10]});
+}
+
+/* Indian state boundaries */
+function stateFeatureName(feature) {
+    const p = feature.properties || {};
+    return p.NAME_1 || p.ST_NM || p.STATE || p.name || p.NAME || p.state || "Indian state";
+}
+
+async function loadIndiaStates() {
+    const response = await fetch(INDIA_STATES_URL);
+
+    if (!response.ok) {
+        throw new Error("Indian state boundaries could not be loaded.");
+    }
+
+    const geojson = await response.json();
+
+    indiaStatesLayer = L.geoJSON(geojson, {
+        interactive:true,
+        style:() => ({
+            color:"#19D8FF",
+            weight:1.5,
+            opacity:0.9,
+            fillColor:"#9278FF",
+            fillOpacity:0.025
+        }),
+        onEachFeature:(feature,layer) => {
+            const stateName = stateFeatureName(feature);
+
+            layer.bindTooltip(stateName, {
+                sticky:true,
+                className:"state-tooltip"
+            });
+
+            layer.on({
+                mouseover:e => e.target.setStyle({
+                    color:"#9278FF",
+                    weight:2.5,
+                    fillOpacity:0.1
+                }),
+                mouseout:e => indiaStatesLayer.resetStyle(e.target)
+            });
+        }
+    });
+
+    indiaBounds = indiaStatesLayer.getBounds();
+    indiaStatesLayer.addTo(map);
+}
+
+function zoomToIndia() {
+    if (indiaBounds && map) {
+        map.flyToBounds(indiaBounds, {
+            padding:[20,20],
+            maxZoom:5,
+            duration:1.2
+        });
+    }
+}
+
+function showCountry(name) {
+    const canonical = canonicalName(name);
+    selectedName = canonical;
+
+    const value = findCountryValue(canonical);
+    const per = perCapitaLatest[canonical];
+
+    document.getElementById("selectedCountry").textContent = canonical;
+    document.getElementById("selectedEmission").textContent =
+        value === null ? "No data" : formatMt(value);
+
+    document.getElementById("selectedDetails").innerHTML =
+        `Annual emissions year: ${latestYear || "--"}<br>` +
+        `Per capita emissions: ${per ? per.value.toFixed(2)+" tonnes/person" : "Not available"}<br>` +
+        `Emission category: ${value === null ? "Unavailable" : categoryName(value)}`;
+
+    const selector = document.getElementById("countrySelect");
+
+    if ([...selector.options].some(o => o.value === canonical)) {
+        selector.value = canonical;
+    }
+
+    updateTrendChart(canonical);
+    updatePerCapitaChart(canonical);
+    updateComparison();
+
+    if (normalise(canonical) === "india") zoomToIndia();
+}
+
+function categoryName(value) {
+    const mt = value/1000000;
+    if (mt < 100) return "Very low";
+    if (mt < 500) return "Moderate";
+    if (mt < 1000) return "High";
+    if (mt < 2000) return "Very high";
+    return "Extremely high";
+}
+
+function fillSelectors() {
+    const names = Object.keys(countryLatest)
+        .filter(name => Number.isFinite(countryLatest[name]))
+        .sort((a,b) => a.localeCompare(b));
+
+    const select = document.getElementById("countrySelect");
+    const compareA = document.getElementById("compareA");
+    const compareB = document.getElementById("compareB");
+
+    select.innerHTML = "";
+    compareA.innerHTML = "";
+    compareB.innerHTML = "";
+
+    names.forEach(name => {
+        select.add(new Option(name,name));
+        compareA.add(new Option(name,name));
+        compareB.add(new Option(name,name));
+    });
+
+    select.value = names.includes("India") ? "India" : names[0];
+    compareA.value = names.includes("India") ? "India" : names[0];
+    compareB.value = names.includes("China") ? "China" : names[Math.min(1,names.length-1)];
+
+    select.addEventListener("change",() => showCountry(select.value));
+    compareA.addEventListener("change",updateComparison);
+    compareB.addEventListener("change",updateComparison);
+
+    if (select.value) showCountry(select.value);
+}
+
+function updateStats() {
+    const entries = Object.entries(countryLatest)
+        .filter(([name,value]) => Number.isFinite(value));
+
+    const total = countryLatest["World"] ??
+        entries.reduce((sum,[name,value]) => sum+value,0);
+
+    const sorted = entries
+        .filter(([name]) => ![
+            "World","European Union","Asia","Africa",
+            "North America","South America","Europe","Oceania"
+        ].includes(name))
+        .sort((a,b) => b[1]-a[1]);
+
+    document.getElementById("globalEmissions").textContent = formatMt(total);
+    document.getElementById("countryCount").textContent = sorted.length;
+    document.getElementById("topCountry").textContent = sorted[0]?.[0] || "--";
+    document.getElementById("topCountryValue").textContent =
+        sorted[0] ? formatMt(sorted[0][1]) : "Awaiting data";
+    document.getElementById("dataYear").textContent = latestYear || "--";
+
+    updateTopChart(sorted);
+    updateDistributionChart(sorted);
+}
+
+function chartDefaults() {
+    Chart.defaults.color = "#A9BBD4";
+    Chart.defaults.borderColor = "rgba(111,151,207,.13)";
+    Chart.defaults.font.family = "Arial";
+}
+
+function makeChart(id,type,data,options={}) {
+    if (charts[id]) charts[id].destroy();
+
+    charts[id] = new Chart(document.getElementById(id), {
+        type,
+        data,
+        options:{
+            responsive:true,
+            maintainAspectRatio:false,
+            plugins:{
+                legend:{labels:{color:"#A9BBD4"}}
+            },
+            ...options
+        }
+    });
+}
+
+function updateTrendChart(name) {
+    const history = countryHistory[name] || [];
+
+    makeChart("trendChart","line", {
+        labels:history.map(x => x.year),
+        datasets:[{
+            label:"CO₂ emissions (Mt)",
+            data:history.map(x => x.value/1000000),
+            borderColor:"#19D8FF",
+            backgroundColor:"rgba(25,216,255,.12)",
+            fill:true,
+            tension:.3,
+            pointRadius:0
+        }]
+    }, {
+        plugins:{legend:{display:true}},
+        scales:{
+            x:{ticks:{maxTicksLimit:8}},
+            y:{title:{display:true,text:"Million tonnes"}}
+        }
+    });
+}
+
+function updatePerCapitaChart(name) {
+    const item = perCapitaLatest[name];
+
+    makeChart("perCapitaChart","bar", {
+        labels:[name],
+        datasets:[{
+            label:"Tonnes per person",
+            data:[item ? item.value : 0],
+            backgroundColor:"#9278FF",
+            borderRadius:7
+        }]
+    }, {
+        plugins:{legend:{display:false}},
+        scales:{
+            y:{
+                beginAtZero:true,
+                title:{display:true,text:"Tonnes per person"}
+            }
+        }
+    });
+}
+
+function updateTopChart(sorted) {
+    const top = sorted.slice(0,10).reverse();
+
+    makeChart("topChart","bar", {
+        labels:top.map(x => x[0]),
+        datasets:[{
+            label:"CO₂ emissions (Mt)",
+            data:top.map(x => x[1]/1000000),
+            backgroundColor:"#19B8D8",
+            borderRadius:5
+        }]
+    }, {
+        indexAxis:"y",
+        plugins:{legend:{display:false}},
+        scales:{x:{beginAtZero:true}}
+    });
+}
+
+function updateDistributionChart(sorted) {
+    const top = sorted.slice(0,6);
+    const others = sorted.slice(6).reduce((sum,x) => sum+x[1],0);
+
+    const labels = top.map(x => x[0]);
+    const values = top.map(x => x[1]/1000000);
+
+    if (others > 0) {
+        labels.push("Other countries");
+        values.push(others/1000000);
+    }
+
+    makeChart("distributionChart","doughnut", {
+        labels,
+        datasets:[{
+            data:values,
+            backgroundColor:[
+                "#19D8FF","#9278FF","#4B8DDB","#B28BFF",
+                "#2879A8","#6A65C8","#7186A8"
+            ],
+            borderColor:"#0D1629",
+            borderWidth:2
+        }]
+    }, {
+        plugins:{legend:{position:"bottom"}},
+        cutout:"58%"
+    });
+}
+
+function updateComparison() {
+    const a = document.getElementById("compareA").value;
+    const b = document.getElementById("compareB").value;
+
+    const av = findCountryValue(a);
+    const bv = findCountryValue(b);
+    const box = document.getElementById("comparisonResult");
+
+    if (av === null || bv === null) {
+        box.textContent = "Emissions data is not available for one or both countries.";
+        return;
+    }
+
+    const difference = Math.abs(av-bv);
+    const higher = av >= bv ? a : b;
+
+    box.innerHTML =
+        `<strong>${a}</strong>: ${formatMt(av)}<br>` +
+        `<strong>${b}</strong>: ${formatMt(bv)}<br><br>` +
+        `<span class="country-detail">${higher} has the higher annual emissions by ${formatMt(difference)}.</span>`;
+}
+
+function calculateFootprint() {
+    const electricity = Math.max(0,Number(document.getElementById("electricity").value)||0);
+    const car = Math.max(0,Number(document.getElementById("carDistance").value)||0);
+    const transport = Math.max(0,Number(document.getElementById("publicDistance").value)||0);
+    const flights = Math.max(0,Number(document.getElementById("flights").value)||0);
+
+    const electricityEmissions = electricity * 12 * 0.7;
+    const carEmissions = car * 12 * 0.18;
+    const publicEmissions = transport * 12 * 0.05;
+    const flightEmissions = flights * 250;
+
+    const totalKg = electricityEmissions + carEmissions +
+                    publicEmissions + flightEmissions;
+
+    const tonnes = totalKg/1000;
+
+    document.getElementById("footprintResult").innerHTML =
+        `<div class="stat-label">Estimated annual footprint</div>` +
+        `<strong>${tonnes.toFixed(2)} tonnes</strong>` +
+        `<p class="country-detail">Electricity: ${(electricityEmissions/1000).toFixed(2)} t<br>` +
+        `Car travel: ${(carEmissions/1000).toFixed(2)} t<br>` +
+        `Public transport: ${(publicEmissions/1000).toFixed(2)} t<br>` +
+        `Flights: ${(flightEmissions/1000).toFixed(2)} t<br><br>` +
+        `Illustrative estimate only. Actual results depend on your electricity grid, vehicle and travel details.</p>`;
+}
+
+async function startApp() {
+    try {
+        initMap();
+        chartDefaults();
+
+        setStatus("Loading annual CO₂ emissions dataset...");
+
+        const annual = await fetchCSV(ANNUAL_URLS,"annual");
+        buildAnnualData(annual);
+
+        if (!Object.keys(countryLatest).length) {
+            throw new Error("Annual emissions data was downloaded but no country values were found.");
+        }
+
+        setStatus("Annual data loaded. Loading per-capita emissions...");
+
+        try {
+            const per = await fetchCSV(PER_CAPITA_URLS,"percapita");
+            buildPerCapitaData(per);
+        } catch (error) {
+            console.warn("Per-capita dataset unavailable:",error);
+            perCapitaLatest = {};
+        }
+
+        setStatus("Loading world and Indian state boundaries...");
+
+        const geoResponse = await fetch(GEO_URL);
+        if (!geoResponse.ok) {
+            throw new Error("World map data could not be downloaded. HTTP " + geoResponse.status);
+        }
+
+        const geojson = await geoResponse.json();
+
+        drawCountries(geojson);
+
+        try {
+            await loadIndiaStates();
+        } catch (stateError) {
+            console.warn("India state boundaries unavailable:",stateError);
+        }
+
+        fillSelectors();
+        updateStats();
+
+        if (document.getElementById("countrySelect").value === "India") {
+            zoomToIndia();
+        }
+
+        setStatus(
+            `Carbon Intelligence loaded successfully. Annual emissions data: ${latestYear}.`,
+            "success"
+        );
+
+        setTimeout(() => map.invalidateSize(),400);
+
+    } catch (error) {
+        console.error("Carbon Intelligence loading error:",error);
+
+        setStatus(
+            "Unable to load Carbon Intelligence data. " +
+            error.message +
+            " Please check your internet connection and refresh the page.",
+            "error"
+        );
+    }
+}
+
+startApp();
+</script>
+</body>
+</html>

@@ -1,0 +1,658 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXUS AI | Climate Intelligence</title>
+
+<style>
+:root{
+  --bg:#070B18;
+  --panel:#0D1629;
+  --panel2:#121F36;
+  --text:#edf5ff;
+  --muted:#9aabc0;
+  --cyan:#19D8FF;
+  --cyan2:#35DFFF;
+  --violet:#9278FF;
+  --border:#263752;
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  font-family:Inter,Arial,sans-serif;
+  background:
+    radial-gradient(ellipse at 12% 0%,rgba(25,216,255,.09),transparent 34%),
+    radial-gradient(ellipse at 88% 15%,rgba(146,120,255,.10),transparent 32%),
+    var(--bg);
+  color:var(--text);
+}
+
+header{
+  padding:20px 7%;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  border-bottom:1px solid var(--border);
+  background:rgba(7,11,24,.94);
+  gap:20px;
+  flex-wrap:wrap;
+  backdrop-filter:blur(14px);
+}
+
+.logo{
+  font-size:21px;
+  font-weight:800;
+  letter-spacing:2px;
+}
+
+.logo span{color:var(--cyan)}
+
+nav{
+  display:flex;
+  gap:22px;
+  flex-wrap:wrap;
+}
+
+nav a{
+  color:var(--muted);
+  text-decoration:none;
+  font-size:13px;
+  transition:color .25s ease;
+}
+
+nav a:hover,nav a.active{color:var(--cyan)}
+
+main{
+  width:min(1150px,88%);
+  margin:45px auto;
+}
+
+.eyebrow{
+  color:var(--cyan);
+  letter-spacing:2px;
+  font-size:11px;
+  font-weight:700;
+}
+
+h1{
+  font-size:clamp(30px,5vw,45px);
+  margin:12px 0;
+  letter-spacing:-1px;
+}
+
+.subtitle{
+  color:var(--muted);
+  line-height:1.7;
+  max-width:650px;
+}
+
+.topline{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:20px;
+  flex-wrap:wrap;
+  margin-bottom:30px;
+}
+
+button{
+  background:linear-gradient(110deg,#087FA5,#1768B9);
+  color:#ffffff;
+  border:1px solid rgba(25,216,255,.35);
+  border-radius:8px;
+  padding:12px 18px;
+  font-weight:700;
+  cursor:pointer;
+  box-shadow:0 0 20px rgba(25,216,255,.12);
+  transition:all .25s ease;
+}
+
+button:hover{
+  transform:translateY(-2px);
+  box-shadow:0 0 25px rgba(25,216,255,.25);
+  border-color:var(--cyan);
+}
+
+button:disabled{
+  opacity:.6;
+  cursor:wait;
+  transform:none;
+}
+
+.section-title{
+  font-size:20px;
+  margin:38px 0 17px;
+}
+
+.metrics{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:16px;
+}
+
+.card{
+  background:linear-gradient(145deg,rgba(18,31,54,.96),rgba(13,22,41,.98));
+  border:1px solid var(--border);
+  border-radius:15px;
+  padding:23px;
+  box-shadow:0 12px 35px rgba(0,0,0,.16);
+  transition:border-color .25s ease,transform .25s ease;
+}
+
+.card:hover{
+  border-color:rgba(25,216,255,.35);
+  transform:translateY(-2px);
+}
+
+.metric-label{
+  color:var(--muted);
+  font-size:11px;
+  letter-spacing:1px;
+}
+
+.metric-value{
+  font-size:34px;
+  font-weight:800;
+  margin:12px 0 5px;
+  color:var(--cyan);
+  text-shadow:0 0 18px rgba(25,216,255,.15);
+}
+
+.metric-note{
+  color:var(--muted);
+  font-size:12px;
+}
+
+.analysis-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:17px;
+}
+
+.card h3{
+  margin:12px 0 18px;
+  font-size:17px;
+}
+
+.bar-row{margin:20px 0}
+
+.bar-heading{
+  display:flex;
+  justify-content:space-between;
+  font-size:13px;
+  margin-bottom:9px;
+}
+
+.bar-heading strong{
+  color:var(--cyan);
+}
+
+.bar-track{
+  height:9px;
+  background:#192944;
+  border:1px solid rgba(38,55,82,.7);
+  border-radius:20px;
+  overflow:hidden;
+}
+
+.bar-fill{
+  height:100%;
+  background:linear-gradient(90deg,#19D8FF,#9278FF);
+  border-radius:20px;
+  transition:width .5s ease;
+  box-shadow:0 0 12px rgba(25,216,255,.2);
+}
+
+.insight{
+  display:flex;
+  gap:17px;
+  padding:19px 0;
+  border-bottom:1px solid var(--border);
+  line-height:1.6;
+}
+
+.insight:last-child{border-bottom:0}
+
+.insight-number{
+  color:var(--cyan);
+  font-weight:800;
+  font-size:13px;
+  min-width:22px;
+}
+
+.insight-text{
+  color:#dce8f5;
+  font-size:14px;
+}
+
+.location-row{
+  display:flex;
+  justify-content:space-between;
+  padding:15px 0;
+  border-bottom:1px solid var(--border);
+  font-size:14px;
+  gap:15px;
+}
+
+.location-row strong{
+  color:#eaf4ff;
+}
+
+.location-row span{
+  color:var(--cyan);
+  font-weight:700;
+}
+
+.location-row:last-child{border:0}
+
+.note{
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.7;
+  margin-top:25px;
+  padding:16px 18px;
+  border-left:2px solid var(--violet);
+  background:rgba(146,120,255,.055);
+  border-radius:0 8px 8px 0;
+}
+
+.status{
+  color:var(--muted);
+  font-size:12px;
+  margin-top:12px;
+}
+
+footer{
+  text-align:center;
+  color:var(--muted);
+  padding:35px 15px;
+  border-top:1px solid var(--border);
+  font-size:12px;
+  margin-top:50px;
+  background:rgba(7,11,24,.65);
+}
+
+@media(max-width:750px){
+  .metrics,.analysis-grid{grid-template-columns:1fr}
+  main{width:90%}
+  header{padding:18px 5%}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">NEXUS <span>AI</span></div>
+
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="index.html#climate">Climate</a>
+    <a href="map.html">Signal Map</a>
+    <a href="insights.html" class="active">Insights</a>
+  </nav>
+</header>
+
+<main>
+
+  <div class="topline">
+    <div>
+      <div class="eyebrow">CLIMATE DATA / COMMUNITY SIGNALS</div>
+      <h1>Climate Intelligence</h1>
+      <p class="subtitle">
+        Explore reported environmental issues, identify community
+        patterns and understand where attention may be needed.
+      </p>
+    </div>
+
+    <button id="refreshButton" type="button">
+      ↻ Refresh Data
+    </button>
+  </div>
+
+  <div class="metrics">
+
+    <div class="card">
+      <div class="metric-label">TOTAL COMMUNITY SIGNALS</div>
+      <div class="metric-value" id="totalSignals">—</div>
+      <div class="metric-note">Reports recorded by the platform</div>
+    </div>
+
+    <div class="card">
+      <div class="metric-label">LOCATIONS REPORTED</div>
+      <div class="metric-value" id="totalLocations">—</div>
+      <div class="metric-note">Distinct reported locations</div>
+    </div>
+
+    <div class="card">
+      <div class="metric-label">ISSUE CATEGORIES</div>
+      <div class="metric-value" id="totalIssues">—</div>
+      <div class="metric-note">Different types of reported issues</div>
+    </div>
+
+  </div>
+
+  <h2 class="section-title">Environmental Signal Analysis</h2>
+
+  <div class="analysis-grid">
+
+    <div class="card">
+      <div class="eyebrow">01 / ISSUE DISTRIBUTION</div>
+      <h3>Reported Environmental Issues</h3>
+      <div id="issueChart">
+        <p class="status">Loading data...</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="eyebrow">02 / LOCATION DISTRIBUTION</div>
+      <h3>Location-wise Comparison</h3>
+      <div id="locationChart">
+        <p class="status">Loading data...</p>
+      </div>
+    </div>
+
+  </div>
+
+  <h2 class="section-title">Detected Community Patterns</h2>
+
+  <div class="card">
+    <div class="eyebrow">03 / DATA-BASED OBSERVATIONS</div>
+    <h3>Key Observations</h3>
+    <div id="insightList">
+      <p class="status">Analysing available reports...</p>
+    </div>
+  </div>
+
+  <h2 class="section-title">Location Intelligence</h2>
+
+  <div class="card">
+    <div class="eyebrow">04 / REPORTED SIGNALS BY LOCATION</div>
+    <div id="locationBreakdown"></div>
+  </div>
+
+  <p class="note">
+    These insights are generated from community-submitted reports.
+    They represent reporting patterns, not independently verified
+    environmental measurements, climate-risk predictions or
+    satellite-based change detection.
+  </p>
+
+  <p class="status" id="status">
+    Connecting to NEXUS Intelligence...
+  </p>
+
+</main>
+
+<footer>
+  NEXUS AI · CLIMATE INTELLIGENCE
+</footer>
+
+<script>
+"use strict";
+
+const API = "http://127.0.0.1:8000";
+
+const $ = id => document.getElementById(id);
+
+
+// CREATE BAR CHARTS
+function makeBars(containerId, data) {
+
+  const container = $(containerId);
+  container.replaceChildren();
+
+  const entries = Object.entries(data)
+    .sort((a,b) => b[1] - a[1]);
+
+  if (!entries.length) {
+    container.textContent = "No reports available yet.";
+    return;
+  }
+
+  const maximum = Math.max(
+    ...entries.map(x => x[1]),
+    1
+  );
+
+  entries.forEach(([name,count]) => {
+
+    const row = document.createElement("div");
+    row.className = "bar-row";
+
+    const heading = document.createElement("div");
+    heading.className = "bar-heading";
+
+    const label = document.createElement("span");
+    label.textContent = name;
+
+    const value = document.createElement("strong");
+    value.textContent = count;
+
+    heading.append(label,value);
+
+    const track = document.createElement("div");
+    track.className = "bar-track";
+
+    const fill = document.createElement("div");
+    fill.className = "bar-fill";
+
+    fill.style.width =
+      (count / maximum * 100) + "%";
+
+    track.append(fill);
+    row.append(heading,track);
+    container.append(row);
+
+  });
+}
+
+
+// FETCH API DATA
+async function fetchJSON(path) {
+
+  const response = await fetch(API + path);
+
+  if (!response.ok) {
+    throw new Error("API error: " + response.status);
+  }
+
+  return response.json();
+}
+
+
+// LOAD CLIMATE INSIGHTS
+async function loadInsights() {
+
+  const button = $("refreshButton");
+
+  button.disabled = true;
+  button.textContent = "Updating...";
+
+  $("status").textContent =
+    "Updating environmental signal analysis...";
+
+  try {
+
+    const [reportsData, intelligence] =
+      await Promise.all([
+        fetchJSON("/api/reports"),
+        fetchJSON("/api/intelligence")
+      ]);
+
+    const reports = Array.isArray(reportsData)
+      ? reportsData
+      : reportsData.reports;
+
+    if (!Array.isArray(reports)) {
+      throw new Error("Invalid reports response");
+    }
+
+    const issueCounts = {};
+    const locationCounts = {};
+
+    reports.forEach(report => {
+
+      const issue =
+        String(report.issue || "Unknown").trim();
+
+      const location =
+        String(report.location || "Unknown").trim();
+
+      const existingIssue =
+        Object.keys(issueCounts).find(
+          key => key.toLowerCase() === issue.toLowerCase()
+        ) || issue;
+
+      const existingLocation =
+        Object.keys(locationCounts).find(
+          key => key.toLowerCase() === location.toLowerCase()
+        ) || location;
+
+      issueCounts[existingIssue] =
+        (issueCounts[existingIssue] || 0) + 1;
+
+      locationCounts[existingLocation] =
+        (locationCounts[existingLocation] || 0) + 1;
+
+    });
+
+    // UPDATE METRICS
+    $("totalSignals").textContent =
+      intelligence.total_signals ?? reports.length;
+
+    $("totalLocations").textContent =
+      intelligence.total_locations ??
+      Object.keys(locationCounts).length;
+
+    $("totalIssues").textContent =
+      (intelligence.issue_breakdown || []).length ||
+      Object.keys(issueCounts).length;
+
+    // UPDATE CHARTS
+    makeBars("issueChart", issueCounts);
+    makeBars("locationChart", locationCounts);
+
+    // GENERATE OBSERVATIONS
+    const insightList = $("insightList");
+    insightList.replaceChildren();
+
+    const observations = [];
+
+    const topIssue = Object.entries(issueCounts)
+      .sort((a,b) => b[1] - a[1])[0];
+
+    const topLocation = Object.entries(locationCounts)
+      .sort((a,b) => b[1] - a[1])[0];
+
+    if (topIssue) {
+      observations.push(
+        topIssue[0] +
+        " is the most reported issue, with " +
+        topIssue[1] +
+        " community reports."
+      );
+    }
+
+    if (topLocation) {
+      observations.push(
+        topLocation[0] +
+        " has the highest number of reports, with " +
+        topLocation[1] +
+        " signals."
+      );
+    }
+
+    observations.push(
+      reports.length +
+      " community reports have been recorded across " +
+      Object.keys(locationCounts).length +
+      " locations."
+    );
+
+    observations.forEach((message,index) => {
+
+      const item = document.createElement("div");
+      item.className = "insight";
+
+      const number = document.createElement("div");
+      number.className = "insight-number";
+      number.textContent =
+        String(index + 1).padStart(2,"0");
+
+      const text = document.createElement("div");
+      text.className = "insight-text";
+      text.textContent = message;
+
+      item.append(number,text);
+      insightList.append(item);
+
+    });
+
+    // LOCATION BREAKDOWN
+    const breakdown = $("locationBreakdown");
+    breakdown.replaceChildren();
+
+    Object.entries(locationCounts)
+      .sort((a,b) => b[1] - a[1])
+      .forEach(([location,count]) => {
+
+        const row = document.createElement("div");
+        row.className = "location-row";
+
+        const name = document.createElement("strong");
+        name.textContent = location;
+
+        const value = document.createElement("span");
+        value.textContent = count + " signals";
+
+        row.append(name,value);
+        breakdown.append(row);
+
+      });
+
+    if (!reports.length) {
+      breakdown.textContent =
+        "No locations available yet.";
+    }
+
+    $("status").textContent =
+      "NEXUS AI · Live community data updated · " +
+      reports.length +
+      " reports processed.";
+
+  } catch(error) {
+
+    console.error("Insights error:",error);
+
+    $("status").textContent =
+      "Could not load data: " + error.message;
+
+  } finally {
+
+    button.disabled = false;
+    button.textContent = "↻ Refresh Data";
+
+  }
+
+}
+
+
+// REFRESH BUTTON
+$("refreshButton").addEventListener(
+  "click",
+  loadInsights
+);
+
+
+// INITIAL LOAD
+loadInsights();
+
+</script>
+
+</body>
+</html>

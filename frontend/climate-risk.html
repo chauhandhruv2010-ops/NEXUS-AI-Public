@@ -1,0 +1,896 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Climate Risk Intelligence | NEXUS AI</title>
+<link rel="stylesheet" href="style.css">
+
+<style>
+:root {
+    --bg:#070B18;
+    --card:#0D1629;
+    --card2:#121F36;
+    --border:rgba(112,145,190,.20);
+    --muted:#91A3BD;
+    --cyan:#19D8FF;
+    --violet:#9278FF;
+    --text:#F2F6FC;
+}
+
+* {box-sizing:border-box}
+
+body {
+    margin:0;
+    min-height:100vh;
+    background:
+        radial-gradient(ellipse at 10% 0%,rgba(25,216,255,.07),transparent 35%),
+        radial-gradient(ellipse at 90% 35%,rgba(146,120,255,.07),transparent 35%),
+        var(--bg);
+    color:var(--text);
+    font-family:'DM Sans',Arial,sans-serif;
+}
+
+.page {
+    max-width:1200px;
+    margin:auto;
+    padding:30px 22px 60px;
+}
+
+.back {
+    color:#A9B9D1;
+    text-decoration:none;
+    font-size:14px;
+    transition:.2s;
+}
+
+.back:hover {color:var(--cyan)}
+
+.heading {margin:48px 0 28px}
+
+.eyebrow {
+    color:var(--cyan);
+    font-size:12px;
+    letter-spacing:2px;
+    font-weight:700;
+}
+
+.heading h1 {
+    font-size:clamp(30px,5vw,47px);
+    margin:12px 0;
+    letter-spacing:-1px;
+}
+
+.heading h1:hover {
+    text-shadow:0 0 25px rgba(25,216,255,.13);
+}
+
+.heading p {
+    color:var(--muted);
+    max-width:740px;
+    line-height:1.7;
+}
+
+.search-panel,.panel {
+    background:
+        linear-gradient(145deg,rgba(18,31,54,.96),rgba(10,19,36,.98));
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:22px;
+    box-shadow:0 12px 35px rgba(0,0,0,.14);
+}
+
+.search-panel {
+    margin:28px 0;
+    border-color:rgba(25,216,255,.20);
+    background:
+        radial-gradient(ellipse at 100% 0%,rgba(146,120,255,.12),transparent 45%),
+        linear-gradient(145deg,#101D34,#0B1427);
+}
+
+.search-panel label {
+    display:block;
+    font-size:12px;
+    color:var(--muted);
+    letter-spacing:1px;
+    margin-bottom:12px;
+}
+
+.search-row {
+    display:flex;
+    gap:10px;
+}
+
+.search-row input {
+    flex:1;
+    min-width:0;
+    padding:14px;
+    border-radius:9px;
+    border:1px solid var(--border);
+    background:#080F20;
+    color:white;
+    outline:none;
+    transition:.2s;
+}
+
+.search-row input:focus {
+    border-color:var(--cyan);
+    box-shadow:0 0 0 3px rgba(25,216,255,.10);
+}
+
+.search-row input::placeholder {
+    color:#71839D;
+}
+
+button {
+    border:1px solid rgba(25,216,255,.35);
+    border-radius:9px;
+    background:linear-gradient(110deg,#19D8FF,#9278FF);
+    color:#07101E;
+    font-weight:800;
+    padding:13px 20px;
+    cursor:pointer;
+    transition:.25s;
+}
+
+button:hover {
+    transform:translateY(-2px);
+    box-shadow:0 7px 22px rgba(25,216,255,.20);
+}
+
+button:disabled {
+    opacity:.5;
+    cursor:wait;
+    transform:none;
+}
+
+.quick-cities {
+    display:flex;
+    flex-wrap:wrap;
+    gap:9px;
+    margin-top:16px;
+}
+
+.quick-cities button {
+    background:rgba(25,216,255,.07);
+    color:#C5D9EE;
+    border:1px solid rgba(25,216,255,.17);
+    padding:9px 14px;
+    font-size:13px;
+    font-weight:600;
+}
+
+.quick-cities button:hover {
+    background:rgba(146,120,255,.15);
+    border-color:var(--violet);
+    color:white;
+}
+
+.status {
+    color:var(--muted);
+    font-size:13px;
+    line-height:1.6;
+    margin-top:15px;
+}
+
+.section-title {
+    margin:38px 0 16px;
+    font-size:21px;
+    color:var(--text);
+}
+
+.section-sub {
+    color:var(--muted);
+    font-size:13px;
+    line-height:1.6;
+    margin-top:-8px;
+}
+
+.overview {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+    gap:15px;
+}
+
+.metric {
+    background:
+        radial-gradient(ellipse at 100% 0%,rgba(25,216,255,.08),transparent 55%),
+        linear-gradient(145deg,#121F36,#0C1529);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:21px;
+    transition:.25s;
+}
+
+.metric:hover {
+    transform:translateY(-4px);
+    border-color:rgba(25,216,255,.40);
+    box-shadow:0 12px 28px rgba(0,0,0,.20);
+}
+
+.metric small {
+    color:var(--muted);
+    font-size:11px;
+    letter-spacing:.7px;
+}
+
+.metric strong {
+    display:block;
+    font-size:29px;
+    margin:12px 0 5px;
+    color:var(--cyan);
+    font-family:'Space Grotesk',sans-serif;
+}
+
+.metric p {
+    color:var(--muted);
+    font-size:12px;
+    line-height:1.5;
+    margin:0;
+}
+
+.risk-grid {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+    gap:16px;
+}
+
+.risk-card {
+    background:
+        radial-gradient(ellipse at 100% 0%,rgba(146,120,255,.10),transparent 55%),
+        linear-gradient(145deg,#121F36,#0C1529);
+    border:1px solid var(--border);
+    border-radius:15px;
+    padding:22px;
+    transition:.25s;
+}
+
+.risk-card:hover {
+    transform:translateY(-4px);
+    border-color:rgba(146,120,255,.42);
+}
+
+.risk-card h3 {
+    margin:10px 0;
+}
+
+.risk-icon {font-size:30px}
+
+.risk-level {
+    display:inline-block;
+    margin:9px 0;
+    padding:7px 11px;
+    border-radius:20px;
+    font-size:12px;
+    font-weight:700;
+    background:#202D45;
+    color:#D5E4F5;
+    border:1px solid rgba(255,255,255,.07);
+}
+
+.risk-card p {
+    color:var(--muted);
+    font-size:13px;
+    line-height:1.7;
+}
+
+.level-low {
+    background:rgba(25,216,255,.10);
+    color:#54E5FF;
+    border-color:rgba(25,216,255,.22);
+}
+
+.level-moderate {
+    background:rgba(146,120,255,.14);
+    color:#B6A5FF;
+    border-color:rgba(146,120,255,.25);
+}
+
+.level-high {
+    background:rgba(255,175,100,.13);
+    color:#FFC18A;
+    border-color:rgba(255,175,100,.23);
+}
+
+.level-extreme {
+    background:rgba(255,100,140,.13);
+    color:#FF9CB7;
+    border-color:rgba(255,100,140,.24);
+}
+
+.forecast {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(125px,1fr));
+    gap:11px;
+}
+
+.day {
+    background:linear-gradient(145deg,#101D33,#0A1428);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:15px 12px;
+    text-align:center;
+    transition:.25s;
+}
+
+.day:hover {
+    border-color:rgba(25,216,255,.42);
+    transform:translateY(-3px);
+}
+
+.day strong {
+    display:block;
+    margin-bottom:10px;
+    font-size:13px;
+    color:#DDEBFA;
+}
+
+.day .day-icon {font-size:25px}
+
+.day .day-temp {
+    font-size:19px;
+    font-weight:700;
+    margin:9px 0;
+    color:var(--cyan);
+}
+
+.day small {
+    color:var(--muted);
+    font-size:11px;
+    line-height:1.6;
+}
+
+.city-grid {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+    gap:14px;
+}
+
+.city-card {
+    background:linear-gradient(145deg,#121F36,#0C1529);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:19px;
+    cursor:pointer;
+    transition:.25s;
+}
+
+.city-card:hover {
+    border-color:var(--cyan);
+    transform:translateY(-4px);
+    box-shadow:0 10px 28px rgba(25,216,255,.08);
+}
+
+.city-card h3 {
+    margin:0 0 12px;
+    color:var(--text);
+}
+
+.city-temp {
+    font-size:28px;
+    font-weight:700;
+    color:var(--cyan);
+    font-family:'Space Grotesk',sans-serif;
+}
+
+.city-card p {
+    color:var(--muted);
+    font-size:12px;
+}
+
+.insight-grid {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:15px;
+}
+
+.insight {
+    background:linear-gradient(145deg,#121F36,#0C1529);
+    border:1px solid var(--border);
+    padding:21px;
+    border-radius:14px;
+    transition:.25s;
+}
+
+.insight:hover {
+    border-color:rgba(146,120,255,.40);
+    transform:translateY(-3px);
+}
+
+.insight h3 {
+    margin:0 0 10px;
+}
+
+.insight p {
+    color:var(--muted);
+    font-size:13px;
+    line-height:1.7;
+}
+
+.info-box {
+    background:
+        radial-gradient(ellipse at 100% 0%,rgba(146,120,255,.10),transparent 55%),
+        #101D33;
+    border:1px solid rgba(146,120,255,.23);
+    padding:21px;
+    border-radius:14px;
+    color:#C3D2E4;
+    line-height:1.8;
+    font-size:13px;
+    margin-top:25px;
+}
+
+.info-box strong {
+    color:var(--cyan);
+}
+
+.footer {
+    color:#788BA3;
+    font-size:12px;
+    line-height:1.7;
+    margin-top:22px;
+    border-top:1px solid var(--border);
+    padding-top:18px;
+}
+
+@media(max-width:650px) {
+    .search-row {
+        flex-direction:column;
+    }
+
+    .search-row button {
+        width:100%;
+    }
+
+    .page {
+        padding:24px 16px 45px;
+    }
+}
+</style>
+</head>
+
+<body>
+<main class="page">
+
+<a class="back" href="climate-hub.html">
+← Back to Climate Intelligence Hub
+</a>
+
+<header class="heading">
+<span class="eyebrow">NEXUS AI / CLIMATE MODULE 03</span>
+<h1>🌪️ Climate Risk Intelligence</h1>
+<p>
+Monitor weather-related hazards, explore changing environmental
+conditions and understand potential climate risks across cities
+around the world.
+</p>
+</header>
+
+<section class="search-panel">
+<label>SEARCH CITY / LOCATION</label>
+<div class="search-row">
+<input id="cityInput" placeholder="Enter any city worldwide">
+<button id="searchBtn" onclick="searchCity()">Analyze Location →</button>
+</div>
+<div class="quick-cities">
+<button onclick="loadCity('Delhi')">Delhi</button>
+<button onclick="loadCity('Mumbai')">Mumbai</button>
+<button onclick="loadCity('London')">London</button>
+<button onclick="loadCity('New York')">New York</button>
+<button onclick="loadCity('Tokyo')">Tokyo</button>
+<button onclick="loadCity('Sydney')">Sydney</button>
+</div>
+<div class="status" id="status">Loading climate risk information...</div>
+</section>
+
+<h2 class="section-title">🌍 Regional Weather Overview</h2>
+<p class="section-sub" id="locationName">Waiting for location data...</p>
+
+<section class="overview">
+<div class="metric">
+<small>MAX TEMPERATURE · NEXT 24H</small>
+<strong id="maxTemp">--°C</strong>
+<p>Forecast daily maximum</p>
+</div>
+<div class="metric">
+<small>RAINFALL · NEXT 24H</small>
+<strong id="rainfall">-- mm</strong>
+<p>Expected precipitation</p>
+</div>
+<div class="metric">
+<small>MAX RAIN PROBABILITY</small>
+<strong id="rainChance">--%</strong>
+<p>Forecast precipitation probability</p>
+</div>
+<div class="metric">
+<small>MAX WIND SPEED</small>
+<strong id="windSpeed">-- km/h</strong>
+<p>Forecast daily maximum</p>
+</div>
+</section>
+
+<h2 class="section-title">⚠️ Climate Hazard Indicators</h2>
+<p class="section-sub">
+Indicative weather-based indicators calculated from the forecast.
+These are not official disaster warnings.
+</p>
+
+<section class="risk-grid">
+<article class="risk-card">
+<div class="risk-icon">🌊</div>
+<h3>Heavy Rainfall Indicator</h3>
+<div class="risk-level" id="floodLevel">Awaiting data</div>
+<p id="floodText">Rainfall information will appear here.</p>
+</article>
+
+<article class="risk-card">
+<div class="risk-icon">☀️</div>
+<h3>Dry Spell Indicator</h3>
+<div class="risk-level" id="droughtLevel">Awaiting data</div>
+<p id="droughtText">Precipitation information will appear here.</p>
+</article>
+
+<article class="risk-card">
+<div class="risk-icon">🌡️</div>
+<h3>Extreme Heat Indicator</h3>
+<div class="risk-level" id="heatLevel">Awaiting data</div>
+<p id="heatText">Temperature information will appear here.</p>
+</article>
+
+<article class="risk-card">
+<div class="risk-icon">🌪️</div>
+<h3>High Wind Indicator</h3>
+<div class="risk-level" id="windLevel">Awaiting data</div>
+<p id="windText">Wind information will appear here.</p>
+</article>
+</section>
+
+<h2 class="section-title">📅 7-Day Weather Risk Outlook</h2>
+<p class="section-sub">
+Daily forecast indicators for the selected location.
+</p>
+<section class="forecast" id="forecast">
+<div class="day">Loading forecast...</div>
+</section>
+
+<h2 class="section-title">🏙️ Global Climate Comparison</h2>
+<p class="section-sub">
+Compare current weather conditions in selected international cities.
+Select a city to open its detailed analysis.
+</p>
+<section class="city-grid" id="cityGrid"></section>
+
+<h2 class="section-title">🧭 Understanding Climate Hazards</h2>
+<section class="insight-grid">
+<article class="insight">
+<h3>🌊 Flood Vulnerability</h3>
+<p>
+Heavy rainfall can contribute to flooding. Actual flood risk also
+depends on drainage, river levels, terrain, soil conditions and
+local infrastructure.
+</p>
+</article>
+<article class="insight">
+<h3>☀️ Drought Conditions</h3>
+<p>
+Extended periods of low rainfall can contribute to drought.
+Reliable drought assessment requires longer-term rainfall,
+soil moisture and water availability data.
+</p>
+</article>
+<article class="insight">
+<h3>🌡️ Extreme Heat</h3>
+<p>
+High temperatures can create health and environmental challenges.
+Heat impacts also depend on humidity, exposure, shade and access
+to cooling.
+</p>
+</article>
+<article class="insight">
+<h3>🌪️ Strong Winds</h3>
+<p>
+Strong winds can affect transport, trees and infrastructure.
+Local terrain and official weather warnings are important
+for understanding actual impacts.
+</p>
+</article>
+</section>
+
+<h2 class="section-title">📋 Risk Assessment Methodology</h2>
+<section class="info-box">
+<strong>Weather provider:</strong> Open-Meteo Forecast API and Geocoding API.
+<br><br>
+<strong>Rainfall indicator:</strong> Uses forecast precipitation amount
+and precipitation probability as a basic heavy-rainfall screening indicator.
+<br><br>
+<strong>Dry-spell indicator:</strong> Uses forecast precipitation totals
+as a short-term low-rainfall indicator. It is not a formal drought index.
+<br><br>
+<strong>Heat indicator:</strong> Uses forecast maximum air temperature
+to identify potentially hot conditions.
+<br><br>
+<strong>Wind indicator:</strong> Uses forecast maximum wind speed to
+highlight potentially strong winds.
+<br><br>
+<strong>Important:</strong> These indicators are educational screening
+tools, not official flood, drought, storm or heat warnings. Actual
+risk depends on local geography, exposure, vulnerability and
+verified observations. Follow your local meteorological and
+disaster-management authorities for safety information.
+</section>
+
+<p class="footer">
+NEXUS AI · Climate Intelligence System · Climate Risk Module 03
+<br>
+Data refreshes when a new location is selected.
+</p>
+
+</main>
+
+<script>
+const globalCities = [
+"Delhi","Mumbai","London","New York","Tokyo","Sydney"
+];
+
+async function getPlace(city) {
+    const url =
+    `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=en&format=json`;
+
+    const response = await fetch(url);
+    if(!response.ok) throw new Error("Location search failed.");
+
+    const data = await response.json();
+    if(!data.results || !data.results.length) {
+        throw new Error("Location not found. Try another city.");
+    }
+    return data.results[0];
+}
+
+async function getForecast(place) {
+    const params = new URLSearchParams({
+        latitude:place.latitude,
+        longitude:place.longitude,
+        daily:[
+            "temperature_2m_max",
+            "temperature_2m_min",
+            "precipitation_sum",
+            "precipitation_probability_max",
+            "wind_speed_10m_max",
+            "weather_code"
+        ].join(","),
+        forecast_days:"7",
+        timezone:"auto"
+    });
+
+    const response = await fetch(
+        `https://api.open-meteo.com/v1/forecast?${params}`
+    );
+
+    if(!response.ok) throw new Error("Forecast data unavailable.");
+    return await response.json();
+}
+
+function setRisk(id,level,text) {
+    const el = document.getElementById(id);
+    el.textContent = level;
+
+    el.className = "risk-level";
+    if(level === "Low" || level === "Limited") {
+        el.classList.add("level-low");
+    } else if(level === "Moderate") {
+        el.classList.add("level-moderate");
+    } else if(level === "High") {
+        el.classList.add("level-high");
+    } else if(level === "Very High") {
+        el.classList.add("level-extreme");
+    }
+
+    document.getElementById(id.replace("Level","Text")).textContent = text;
+}
+
+function evaluate(data) {
+    const d = data.daily;
+
+    const rain = d.precipitation_sum[0] ?? 0;
+    const probability = d.precipitation_probability_max[0] ?? 0;
+    const temp = d.temperature_2m_max[0] ?? 0;
+    const wind = d.wind_speed_10m_max[0] ?? 0;
+
+    document.getElementById("maxTemp").textContent =
+        `${temp.toFixed(1)}°C`;
+
+    document.getElementById("rainfall").textContent =
+        `${rain.toFixed(1)} mm`;
+
+    document.getElementById("rainChance").textContent =
+        `${probability}%`;
+
+    document.getElementById("windSpeed").textContent =
+        `${wind.toFixed(1)} km/h`;
+
+    if(rain >= 50 || (rain >= 30 && probability >= 70)) {
+        setRisk("floodLevel","High",
+            "Forecast indicates substantial rainfall. Actual flood risk requires local drainage, river and terrain information.");
+    } else if(rain >= 15 || probability >= 60) {
+        setRisk("floodLevel","Moderate",
+            "Rain is possible or forecast rainfall is notable. Monitor local weather updates.");
+    } else {
+        setRisk("floodLevel","Low",
+            "No major rainfall signal in this forecast period. Local conditions may differ.");
+    }
+
+    const totalRain = d.precipitation_sum
+        .slice(0,7)
+        .reduce((sum,v) => sum + (v || 0),0);
+
+    if(totalRain < 2) {
+        setRisk("droughtLevel","High",
+            "Very little rainfall is forecast over seven days. This alone does not establish drought conditions.");
+    } else if(totalRain < 10) {
+        setRisk("droughtLevel","Moderate",
+            "Limited rainfall is forecast. Longer-term rainfall and soil moisture data are needed for drought assessment.");
+    } else {
+        setRisk("droughtLevel","Low",
+            "The forecast does not indicate a pronounced seven-day dry spell.");
+    }
+
+    if(temp >= 40) {
+        setRisk("heatLevel","Very High",
+            "Very high maximum temperature is forecast. Follow local heat advisories and take appropriate precautions.");
+    } else if(temp >= 35) {
+        setRisk("heatLevel","High",
+            "Hot conditions are forecast. Reduce prolonged exposure during the hottest hours.");
+    } else if(temp >= 30) {
+        setRisk("heatLevel","Moderate",
+            "Warm conditions are forecast. Stay hydrated and monitor changing conditions.");
+    } else {
+        setRisk("heatLevel","Low",
+            "The forecast maximum temperature is below the dashboard's hot-weather thresholds.");
+    }
+
+    if(wind >= 75) {
+        setRisk("windLevel","Very High",
+            "Very strong winds are forecast. Check official local warnings.");
+    } else if(wind >= 50) {
+        setRisk("windLevel","High",
+            "Strong winds are possible. Monitor local weather information.");
+    } else if(wind >= 30) {
+        setRisk("windLevel","Moderate",
+            "Elevated wind speeds are forecast.");
+    } else {
+        setRisk("windLevel","Low",
+            "No high-wind signal in this forecast period.");
+    }
+
+    renderForecast(d);
+}
+
+function weatherIcon(code) {
+    if(code === 0) return "☀️";
+    if([1,2].includes(code)) return "🌤️";
+    if(code === 3) return "☁️";
+    if([45,48].includes(code)) return "🌫️";
+    if([51,53,55,56,57].includes(code)) return "🌦️";
+    if([61,63,65,66,67,80,81,82].includes(code)) return "🌧️";
+    if([71,73,75,77,85,86].includes(code)) return "❄️";
+    if([95,96,99].includes(code)) return "⛈️";
+    return "🌍";
+}
+
+function renderForecast(d) {
+    const box = document.getElementById("forecast");
+    box.innerHTML = "";
+
+    d.time.forEach((date,i) => {
+        const day = document.createElement("article");
+        day.className = "day";
+
+        const dateObj = new Date(date + "T12:00:00");
+        const label = dateObj.toLocaleDateString("en-US",{
+            weekday:"short",
+            day:"numeric"
+        });
+
+        day.innerHTML = `
+            <strong>${i === 0 ? "Today" : label}</strong>
+            <div class="day-icon">${weatherIcon(d.weather_code[i])}</div>
+            <div class="day-temp">
+                ${Math.round(d.temperature_2m_max[i])}°C
+            </div>
+            <small>
+                Low: ${Math.round(d.temperature_2m_min[i])}°C<br>
+                Rain: ${Number(d.precipitation_sum[i]).toFixed(1)} mm<br>
+                Chance: ${d.precipitation_probability_max[i] ?? "--"}%
+            </small>
+        `;
+
+        box.appendChild(day);
+    });
+}
+
+async function loadCity(city) {
+    const status = document.getElementById("status");
+    const button = document.getElementById("searchBtn");
+
+    button.disabled = true;
+    status.textContent = `Analyzing weather conditions for ${city}...`;
+
+    try {
+        const place = await getPlace(city);
+        const data = await getForecast(place);
+
+        document.getElementById("locationName").textContent =
+            `${place.name}, ${place.admin1 || ""} ${place.country || ""}`;
+
+        document.getElementById("cityInput").value = city;
+
+        evaluate(data);
+
+        status.textContent =
+            `Forecast loaded · Provider time: ${data.daily.time[0]} · ${data.timezone}`;
+    } catch(error) {
+        status.textContent = error.message;
+    } finally {
+        button.disabled = false;
+    }
+}
+
+async function searchCity() {
+    const city = document.getElementById("cityInput").value.trim();
+
+    if(!city) {
+        document.getElementById("status").textContent =
+            "Please enter a city name.";
+        return;
+    }
+    await loadCity(city);
+}
+
+async function loadCityCard(city) {
+    const card = document.querySelector(`[data-city="${city}"]`);
+
+    try {
+        const place = await getPlace(city);
+        const data = await getForecast(place);
+        const temp = data.daily.temperature_2m_max[0];
+        const rain = data.daily.precipitation_sum[0];
+
+        card.innerHTML = `
+            <h3>${city}</h3>
+            <div class="city-temp">${temp.toFixed(1)}°C</div>
+            <p>Forecast maximum temperature</p>
+            <p>Rainfall: ${rain.toFixed(1)} mm</p>
+            <p>Click to analyze location →</p>
+        `;
+    } catch(error) {
+        card.innerHTML = `<h3>${city}</h3><p>Data unavailable</p>`;
+    }
+}
+
+function createCities() {
+    const grid = document.getElementById("cityGrid");
+    grid.innerHTML = "";
+
+    globalCities.forEach(city => {
+        const card = document.createElement("article");
+        card.className = "city-card";
+        card.dataset.city = city;
+        card.innerHTML = `<h3>${city}</h3><p>Loading forecast...</p>`;
+        card.onclick = () => loadCity(city);
+        grid.appendChild(card);
+    });
+
+    globalCities.forEach(loadCityCard);
+}
+
+document.getElementById("cityInput")
+.addEventListener("keydown",e => {
+    if(e.key === "Enter") searchCity();
+});
+
+createCities();
+loadCity("Delhi");
+</script>
+</body>
+</html>

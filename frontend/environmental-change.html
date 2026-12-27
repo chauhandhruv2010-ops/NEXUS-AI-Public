@@ -1,0 +1,937 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Environmental Change Detection | NEXUS AI</title>
+
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<style>
+:root {
+    --ec-bg:#070B18;
+    --ec-panel:#0D1427;
+    --ec-panel2:#121D35;
+    --ec-cyan:#19D8FF;
+    --ec-violet:#8B72FF;
+    --ec-muted:#96A6C2;
+    --ec-border:rgba(126,157,205,.2);
+}
+
+body {
+    min-height:100vh;
+    background:
+        radial-gradient(ellipse at 80% 0%,rgba(25,216,255,.10),transparent 35%),
+        radial-gradient(ellipse at 5% 45%,rgba(139,114,255,.09),transparent 40%),
+        var(--ec-bg);
+    color:#f2f6ff;
+    font-family:'DM Sans',sans-serif;
+}
+
+.page {
+    max-width:1250px;
+    margin:auto;
+    padding:30px 24px 70px;
+}
+
+.back {
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    color:var(--ec-muted);
+    text-decoration:none;
+    font-size:13px;
+    transition:.2s;
+}
+
+.back:hover {
+    color:var(--ec-cyan);
+    transform:translateX(-3px);
+}
+
+.heading {
+    margin:55px 0 32px;
+}
+
+.heading span {
+    display:inline-block;
+    color:var(--ec-cyan);
+    font-size:11px;
+    letter-spacing:2.5px;
+    font-weight:800;
+    padding:8px 13px;
+    border:1px solid rgba(25,216,255,.2);
+    border-radius:30px;
+    background:rgba(25,216,255,.06);
+}
+
+.heading h1 {
+    font-family:'Space Grotesk',sans-serif;
+    font-size:clamp(32px,5vw,52px);
+    line-height:1.15;
+    letter-spacing:-1.5px;
+    margin:20px 0 15px;
+}
+
+.heading h1 .gradient {
+    background:linear-gradient(90deg,#19D8FF,#8B72FF);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+}
+
+.heading p {
+    color:var(--ec-muted);
+    max-width:760px;
+    line-height:1.85;
+    font-size:14px;
+}
+
+.panel {
+    background:linear-gradient(145deg,rgba(18,29,53,.96),rgba(10,17,34,.98));
+    border:1px solid var(--ec-border);
+    border-radius:18px;
+    padding:26px;
+    margin-top:24px;
+    box-shadow:0 20px 55px rgba(0,0,0,.22);
+    transition:border-color .25s,box-shadow .25s;
+}
+
+.panel:hover {
+    border-color:rgba(139,114,255,.35);
+}
+
+.panel h2 {
+    font-family:'Space Grotesk',sans-serif;
+    font-size:22px;
+    margin:0 0 12px;
+}
+
+.panel-description {
+    color:var(--ec-muted);
+    font-size:13px;
+    line-height:1.8;
+    margin-bottom:24px;
+}
+
+.controls {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+    gap:16px;
+    align-items:end;
+}
+
+.control-group {
+    min-width:0;
+}
+
+label {
+    display:block;
+    color:#B6C6DE;
+    font-size:11px;
+    font-weight:700;
+    letter-spacing:.5px;
+    margin-bottom:9px;
+}
+
+input,select,button {
+    width:100%;
+    min-width:0;
+    padding:13px 14px;
+    border-radius:9px;
+    border:1px solid var(--ec-border);
+    background:#090F20;
+    color:white;
+    font:inherit;
+    font-size:13px;
+    outline:none;
+    transition:border-color .2s,box-shadow .2s,background .2s;
+}
+
+input:focus,select:focus {
+    border-color:var(--ec-cyan);
+    box-shadow:0 0 0 3px rgba(25,216,255,.09);
+}
+
+input::placeholder {
+    color:#687D9C;
+}
+
+select option {
+    background:#101A30;
+    color:white;
+}
+
+button {
+    background:linear-gradient(105deg,#19D8FF,#75BFFF);
+    color:#07111F;
+    border:0;
+    cursor:pointer;
+    font-weight:800;
+    box-shadow:0 7px 22px rgba(25,216,255,.14);
+}
+
+button:hover {
+    filter:brightness(1.12);
+    transform:translateY(-2px);
+    box-shadow:0 10px 28px rgba(25,216,255,.22);
+}
+
+button:disabled {
+    opacity:.6;
+    cursor:wait;
+    transform:none;
+}
+
+#message {
+    color:var(--ec-cyan);
+    font-size:12px;
+    line-height:1.7;
+    margin-top:18px;
+    padding:12px 15px;
+    background:rgba(25,216,255,.045);
+    border:1px solid rgba(25,216,255,.13);
+    border-radius:9px;
+}
+
+.map-grid {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:18px;
+    margin-top:22px;
+}
+
+.map-box {
+    min-width:0;
+    background:#0A1225;
+    border:1px solid var(--ec-border);
+    border-radius:14px;
+    overflow:hidden;
+    transition:border-color .25s,box-shadow .25s;
+}
+
+.map-box:hover {
+    border-color:rgba(25,216,255,.4);
+    box-shadow:0 10px 30px rgba(0,0,0,.2);
+}
+
+.map-title {
+    padding:15px 17px;
+    color:#C8D6EB;
+    font-size:12px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:8px;
+    background:linear-gradient(90deg,#111D38,#10182D);
+    border-bottom:1px solid var(--ec-border);
+}
+
+.map-title strong {
+    font-family:'Space Grotesk',sans-serif;
+    font-size:13px;
+}
+
+.map-title span {
+    color:var(--ec-cyan);
+    font-size:11px;
+    font-weight:700;
+    background:rgba(25,216,255,.08);
+    border:1px solid rgba(25,216,255,.17);
+    padding:5px 9px;
+    border-radius:6px;
+}
+
+.map {
+    height:390px;
+    width:100%;
+    background:#101A30;
+}
+
+.grid {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:18px;
+    margin-top:28px;
+}
+
+.card {
+    position:relative;
+    overflow:hidden;
+    background:linear-gradient(145deg,#121F3A,#0C152A);
+    border:1px solid var(--ec-border);
+    border-radius:15px;
+    padding:24px;
+    transition:.3s;
+}
+
+.card::after {
+    content:"";
+    position:absolute;
+    width:130px;
+    height:130px;
+    right:-85px;
+    top:-85px;
+    border-radius:50%;
+    background:rgba(139,114,255,.13);
+    filter:blur(20px);
+    pointer-events:none;
+}
+
+.card:hover {
+    transform:translateY(-5px);
+    border-color:rgba(25,216,255,.4);
+    box-shadow:0 12px 30px rgba(0,0,0,.25),0 0 20px rgba(25,216,255,.06);
+}
+
+.card small {
+    color:var(--ec-cyan);
+    letter-spacing:1.5px;
+    font-size:10px;
+    font-weight:800;
+}
+
+.card h3 {
+    font-family:'Space Grotesk',sans-serif;
+    font-size:19px;
+    margin:14px 0 9px;
+}
+
+.card p {
+    color:var(--ec-muted);
+    font-size:13px;
+    line-height:1.8;
+}
+
+.status {
+    color:#B9C9E0;
+    background:linear-gradient(110deg,rgba(139,114,255,.10),rgba(25,216,255,.055));
+    border:1px solid rgba(139,114,255,.28);
+    padding:22px;
+    border-radius:14px;
+    line-height:1.8;
+    margin-top:25px;
+    font-size:12px;
+}
+
+.status strong {
+    display:block;
+    color:var(--ec-violet);
+    font-family:'Space Grotesk',sans-serif;
+    font-size:15px;
+    margin-bottom:8px;
+}
+
+.status p {
+    color:var(--ec-muted);
+}
+
+/* MAP IMAGERY DISPLAY */
+
+.satellite-pane {
+    filter:saturate(1.18) contrast(1.08) brightness(1.03);
+}
+
+.nasa-pane {
+    mix-blend-mode:screen;
+    filter:saturate(1.12) contrast(1.06);
+}
+
+.leaflet-container {
+    background:#101A30;
+}
+
+.leaflet-control-attribution {
+    font-size:10px!important;
+}
+
+.leaflet-control-zoom a {
+    background:#101A30!important;
+    color:#19D8FF!important;
+    border-color:rgba(126,157,205,.25)!important;
+}
+
+.leaflet-control-attribution a {
+    color:#19D8FF!important;
+}
+
+@media(max-width:750px) {
+    .map-grid {
+        grid-template-columns:1fr;
+    }
+
+    .map {
+        height:330px;
+    }
+
+    .page {
+        padding:24px 16px 45px;
+    }
+
+    .heading {
+        margin-top:38px;
+    }
+
+    .panel {
+        padding:20px;
+    }
+}
+
+@media(max-width:480px) {
+    .heading h1 {
+        font-size:34px;
+    }
+
+    .heading p {
+        font-size:13px;
+    }
+
+    .panel {
+        padding:17px;
+        border-radius:14px;
+    }
+
+    .controls {
+        grid-template-columns:1fr;
+    }
+
+    .grid {
+        grid-template-columns:1fr;
+    }
+
+    .map {
+        height:300px;
+    }
+
+    .map-title {
+        padding:12px;
+    }
+
+    input,select,button {
+        min-height:46px;
+        font-size:16px;
+    }
+}
+
+@media(prefers-reduced-motion:reduce) {
+    *,*::before,*::after {
+        scroll-behavior:auto!important;
+        transition-duration:.01ms!important;
+        animation-duration:.01ms!important;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<main class="page">
+
+<a class="back" href="climate-hub.html">
+← Back to Climate Intelligence Hub
+</a>
+
+<header class="heading">
+<span>NEXUS AI / CLIMATE MODULE 02</span>
+<h1>🌍 Environmental <span class="gradient">Change Detection</span></h1>
+<p>
+Explore environmental changes through satellite observations.
+Compare different dates and locations to visually investigate
+changes in land, vegetation, forests and water bodies.
+</p>
+</header>
+
+<section class="panel">
+
+<h2>🛰️ Satellite Comparison Explorer</h2>
+
+<p class="panel-description">
+Select a location and two dates to compare NASA satellite imagery.
+Both maps display the same geographical area.
+</p>
+
+<div class="controls">
+
+<div class="control-group">
+<label for="place">LOCATION</label>
+<input id="place" value="Delhi, India" placeholder="Enter city or location">
+</div>
+
+<div class="control-group">
+<label for="date1">EARLIER OBSERVATION</label>
+<input type="date" id="date1" value="2024-01-15">
+</div>
+
+<div class="control-group">
+<label for="date2">LATER OBSERVATION</label>
+<input type="date" id="date2" value="2025-01-15">
+</div>
+
+<div class="control-group">
+<label for="layer">SATELLITE LAYER</label>
+<select id="layer">
+<option value="MODIS_Terra_CorrectedReflectance_TrueColor">
+True Colour Enhanced
+</option>
+<option value="MODIS_Terra_CorrectedReflectance_Bands721">
+False Colour (Bands 7-2-1)
+</option>
+</select>
+</div>
+
+<div class="control-group">
+<label>RUN ANALYSIS</label>
+<button id="compare">Compare Satellite Images ↗</button>
+</div>
+
+</div>
+
+<div id="message">Loading satellite explorer...</div>
+
+<div class="map-grid">
+
+<div class="map-box">
+<div class="map-title">
+<strong>EARLIER OBSERVATION</strong>
+<span id="label1">2024-01-15</span>
+</div>
+<div id="map1" class="map"></div>
+</div>
+
+<div class="map-box">
+<div class="map-title">
+<strong>LATER OBSERVATION</strong>
+<span id="label2">2025-01-15</span>
+</div>
+<div id="map2" class="map"></div>
+</div>
+
+</div>
+</section>
+
+<section class="grid">
+
+<article class="card">
+<small>01 / LAND MONITORING</small>
+<h3>🛰️ Land Use Changes</h3>
+<p>
+Observe changes in urban areas, agricultural land and natural
+landscapes through satellite imagery.
+</p>
+</article>
+
+<article class="card">
+<small>02 / FOREST ANALYSIS</small>
+<h3>🌳 Forest Observation</h3>
+<p>
+Explore forest regions and visually examine changes in
+vegetation cover over time.
+</p>
+</article>
+
+<article class="card">
+<small>03 / WATER RESOURCES</small>
+<h3>💧 Water Body Changes</h3>
+<p>
+Compare lakes, rivers and reservoirs to investigate visible
+changes in water extent.
+</p>
+</article>
+
+<article class="card">
+<small>04 / ECOSYSTEM HEALTH</small>
+<h3>🌱 Vegetation Monitoring</h3>
+<p>
+Use satellite colour patterns to observe vegetation and
+understand ecosystem conditions.
+</p>
+</article>
+
+</section>
+
+<section class="panel">
+<h2>🔎 How to Use This Explorer</h2>
+<p class="panel-description" style="margin:0">
+1. Enter a city, region or country.<br>
+2. Choose an earlier and a later observation date.<br>
+3. Select a satellite imagery layer.<br>
+4. Click Compare Satellite Images.<br>
+5. Explore both maps at the same zoom and location.
+</p>
+</section>
+
+<section class="status">
+<strong>◈ DATA SOURCE & LIMITATIONS</strong>
+<p>
+The satellite basemap uses EOX Sentinel-2 Cloudless imagery.
+Historical observations are requested from NASA Global Imagery
+Browse Services (GIBS). The basemap is a cloudless mosaic and is
+not date-specific. Historical imagery may contain missing
+observations, cloud cover and incomplete coverage. Visual blending
+and colour enhancement improve display but do not recover missing
+satellite data or calculate actual land-cover changes. This is an
+exploratory monitoring tool, not an official environmental assessment.
+</p>
+</section>
+
+</main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+
+// ========================================
+// NEXUS AI - ENVIRONMENTAL CHANGE DETECTION
+// ========================================
+
+const message = document.getElementById("message");
+const compareButton = document.getElementById("compare");
+
+const initialCenter = [28.6139, 77.2090];
+const initialZoom = 6;
+
+
+// ========================================
+// CREATE MAPS AND PANES
+// ========================================
+
+function createMap(id) {
+
+    const map = L.map(id, {
+        zoomControl:true,
+        preferCanvas:true,
+        minZoom:2,
+        maxZoom:14
+    }).setView(initialCenter, initialZoom);
+
+    map.createPane("satellitePane");
+    map.getPane("satellitePane").style.zIndex = 200;
+    map.getPane("satellitePane").classList.add("satellite-pane");
+
+    map.createPane("nasaPane");
+    map.getPane("nasaPane").style.zIndex = 350;
+    map.getPane("nasaPane").classList.add("nasa-pane");
+
+    return map;
+}
+
+const map1 = createMap("map1");
+const map2 = createMap("map2");
+
+
+// ========================================
+// EOX SENTINEL-2 CLOUDLESS BASEMAP
+// ========================================
+
+const satelliteURL =
+"https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/GoogleMapsCompatible/{z}/{y}/{x}.jpg";
+
+function addBaseMap(map) {
+
+    const base = L.tileLayer(satelliteURL, {
+        pane:"satellitePane",
+        minZoom:0,
+        maxZoom:14,
+        maxNativeZoom:13,
+        tileSize:256,
+        attribution:'Satellite imagery © EOX / Sentinel-2',
+        keepBuffer:3,
+        updateWhenIdle:true
+    });
+
+    base.on("tileerror", function() {
+        console.warn("EOX satellite tile could not load.");
+    });
+
+    base.addTo(map);
+
+    return base;
+}
+
+addBaseMap(map1);
+addBaseMap(map2);
+
+
+// ========================================
+// MAP SYNCHRONIZATION
+// ========================================
+
+let syncing = false;
+
+function syncMaps(source, target) {
+
+    source.on("moveend", function() {
+
+        if (syncing) return;
+
+        const center = source.getCenter();
+        const targetCenter = target.getCenter();
+
+        const changed =
+            Math.abs(center.lat-targetCenter.lat) > 0.00001 ||
+            Math.abs(center.lng-targetCenter.lng) > 0.00001 ||
+            source.getZoom() !== target.getZoom();
+
+        if (!changed) return;
+
+        syncing = true;
+
+        target.once("moveend", function() {
+            syncing = false;
+        });
+
+        target.setView(center, source.getZoom(), {
+            animate:false
+        });
+
+        setTimeout(function() {
+            syncing = false;
+        }, 300);
+    });
+}
+
+syncMaps(map1, map2);
+syncMaps(map2, map1);
+
+
+// ========================================
+// NASA GIBS HISTORICAL IMAGERY
+// ========================================
+
+function addSatellite(map, date, layerName) {
+
+    const nasaLayer = L.tileLayer.wms(
+        "https://gibs.earthdata.nasa.gov/wms/epsg3857/best/wms.cgi",
+        {
+            pane:"nasaPane",
+            layers:layerName,
+            format:"image/png",
+            transparent:true,
+            version:"1.1.1",
+            time:date,
+            styles:"",
+            attribution:"NASA GIBS",
+            opacity:0.82,
+            keepBuffer:3,
+            updateWhenIdle:true
+        }
+    );
+
+    nasaLayer.on("loading", function() {
+        console.log("NASA imagery loading:", date);
+    });
+
+    nasaLayer.on("load", function() {
+        console.log("NASA imagery loaded:", date);
+    });
+
+    nasaLayer.on("tileerror", function() {
+        console.warn("NASA imagery tile error:", date);
+    });
+
+    nasaLayer.addTo(map);
+
+    return nasaLayer;
+}
+
+
+// ========================================
+// CURRENT NASA LAYERS
+// ========================================
+
+let imageLayer1 = null;
+let imageLayer2 = null;
+
+
+// ========================================
+// LOCATION SEARCH
+// ========================================
+
+async function searchLocation(query) {
+
+    const url =
+        "https://nominatim.openstreetmap.org/search?format=json&limit=1&q=" +
+        encodeURIComponent(query);
+
+    const response = await fetch(url, {
+        headers:{
+            "Accept":"application/json"
+        }
+    });
+
+    if (!response.ok) {
+        throw new Error("Location search failed. Please try again.");
+    }
+
+    const results = await response.json();
+
+    if (!results.length) {
+        throw new Error("Location not found. Try another location.");
+    }
+
+    return [
+        Number(results[0].lat),
+        Number(results[0].lon)
+    ];
+}
+
+
+// ========================================
+// LOCAL DATE
+// ========================================
+
+function getLocalDate() {
+
+    const now = new Date();
+
+    const year = now.getFullYear();
+    const month = String(now.getMonth()+1).padStart(2,"0");
+    const day = String(now.getDate()).padStart(2,"0");
+
+    return `${year}-${month}-${day}`;
+}
+
+
+// ========================================
+// COMPARE IMAGES
+// ========================================
+
+async function compareImages() {
+
+    const place =
+        document.getElementById("place").value.trim();
+
+    const date1 =
+        document.getElementById("date1").value;
+
+    const date2 =
+        document.getElementById("date2").value;
+
+    const layer =
+        document.getElementById("layer").value;
+
+    if (!place || !date1 || !date2) {
+        message.textContent =
+            "Please enter a location and both dates.";
+        return;
+    }
+
+    if (date1 > date2) {
+        message.textContent =
+            "Earlier date must be before later date.";
+        return;
+    }
+
+    if (date2 > getLocalDate()) {
+        message.textContent =
+            "Please select a date that is not in the future.";
+        return;
+    }
+
+    compareButton.disabled = true;
+    compareButton.textContent = "Loading comparison...";
+    message.textContent =
+        "Searching location and loading satellite imagery...";
+
+    try {
+
+        const center = await searchLocation(place);
+
+        syncing = true;
+
+        map1.setView(center, 6, {animate:false});
+        map2.setView(center, 6, {animate:false});
+
+        setTimeout(function() {
+            syncing = false;
+        }, 300);
+
+        if (imageLayer1) {
+            map1.removeLayer(imageLayer1);
+        }
+
+        if (imageLayer2) {
+            map2.removeLayer(imageLayer2);
+        }
+
+        imageLayer1 = addSatellite(map1, date1, layer);
+        imageLayer2 = addSatellite(map2, date2, layer);
+
+        document.getElementById("label1").textContent = date1;
+        document.getElementById("label2").textContent = date2;
+
+        setTimeout(function() {
+            map1.invalidateSize();
+            map2.invalidateSize();
+        }, 400);
+
+        message.textContent =
+            "Comparison requested for " + place +
+            ". Satellite imagery is loading.";
+
+    } catch(error) {
+
+        syncing = false;
+        message.textContent = error.message;
+
+    } finally {
+
+        compareButton.disabled = false;
+        compareButton.textContent = "Compare Satellite Images ↗";
+    }
+}
+
+
+// ========================================
+// BUTTON AND ENTER KEY
+// ========================================
+
+compareButton.addEventListener("click", compareImages);
+
+document.getElementById("place")
+.addEventListener("keydown", function(event) {
+
+    if (event.key === "Enter") {
+        compareImages();
+    }
+
+});
+
+
+// ========================================
+// DEFAULT HISTORICAL COMPARISON
+// ========================================
+
+imageLayer1 = addSatellite(
+    map1,
+    "2024-01-15",
+    "MODIS_Terra_CorrectedReflectance_TrueColor"
+);
+
+imageLayer2 = addSatellite(
+    map2,
+    "2025-01-15",
+    "MODIS_Terra_CorrectedReflectance_TrueColor"
+);
+
+
+// ========================================
+// INITIALIZE
+// ========================================
+
+setTimeout(function() {
+
+    map1.invalidateSize();
+    map2.invalidateSize();
+
+    message.textContent =
+        "Satellite explorer ready. Select your location and dates.";
+
+}, 700);
+
+</script>
+
+</body>
+</html>

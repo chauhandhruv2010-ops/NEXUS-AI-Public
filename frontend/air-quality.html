@@ -1,0 +1,582 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Air Quality Intelligence | NEXUS AI</title>
+<link rel="stylesheet" href="style.css">
+<style>
+:root{
+ --bg:#070B18;
+ --panel:#0D1629;
+ --panel2:#121F36;
+ --border:#263752;
+ --text:#F4F7FB;
+ --muted:#9AABC0;
+ --blue:#19D8FF;
+ --cyan:#35DFFF;
+ --purple:#9278FF;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:
+  radial-gradient(ellipse at 85% 5%,rgba(146,120,255,.12),transparent 35%),
+  radial-gradient(ellipse at 10% 30%,rgba(25,216,255,.07),transparent 35%),
+  var(--bg);
+ color:var(--text);
+ font-family:'DM Sans',Arial,sans-serif
+}
+.page{max-width:1200px;margin:auto;padding:30px 22px 65px}
+.back{color:#9db5d2;text-decoration:none;font-size:14px;transition:.2s}
+.back:hover{color:var(--cyan)}
+.heading{margin:42px 0 25px}
+.eyebrow{color:var(--blue);font-size:12px;letter-spacing:2px;font-weight:700}
+.heading h1{
+ font-size:clamp(32px,5vw,48px);
+ margin:12px 0;
+ background:linear-gradient(100deg,#FFFFFF,#35DFFF,#9278FF);
+ -webkit-background-clip:text;
+ background-clip:text;
+ color:transparent;
+}
+.heading p{color:var(--muted);max-width:750px;line-height:1.7}
+.panel,.card{
+ background:linear-gradient(145deg,#121F36,#0D1629);
+ border:1px solid var(--border);
+ border-radius:17px;
+ padding:22px;
+ box-shadow:0 10px 30px rgba(0,0,0,.16);
+ transition:border-color .25s,box-shadow .25s,transform .25s;
+}
+.card:hover,.panel:hover{
+ border-color:rgba(25,216,255,.35);
+}
+.search-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}
+input{
+ flex:1;
+ min-width:190px;
+ padding:14px 16px;
+ border-radius:10px;
+ border:1px solid #344866;
+ background:#080F20;
+ color:white;
+ font-size:15px;
+ outline:none;
+ transition:.2s
+}
+input:focus{
+ border-color:var(--blue);
+ box-shadow:0 0 0 3px rgba(25,216,255,.1)
+}
+button{
+ border:1px solid rgba(25,216,255,.3);
+ border-radius:10px;
+ padding:13px 19px;
+ background:linear-gradient(110deg,#087FA5,#1768B9);
+ color:white;
+ font-weight:700;
+ cursor:pointer;
+ transition:.2s
+}
+button:hover{
+ background:linear-gradient(110deg,#099EC4,#7959D8);
+ box-shadow:0 0 20px rgba(25,216,255,.18);
+ transform:translateY(-1px)
+}
+button:disabled{opacity:.5;cursor:wait;transform:none}
+.quick{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.quick button{
+ background:#192944;
+ color:#c9d9eb;
+ border:1px solid #344866;
+ font-size:12px;
+ padding:9px 13px
+}
+.quick button:hover{
+ background:#253C60;
+ border-color:var(--cyan);
+ color:white
+}
+.section-title{margin:34px 0 16px;font-size:21px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px}
+.aqi-card{min-height:220px}
+.label{color:var(--muted);font-size:11px;letter-spacing:1px}
+.big{font-size:62px;font-weight:800;margin:13px 0 5px}
+.pill{
+ display:inline-block;
+ padding:7px 11px;
+ border-radius:30px;
+ font-size:12px;
+ font-weight:700;
+ background:#263752;
+ border:1px solid rgba(255,255,255,.08)
+}
+.card h3{margin:13px 0 7px}
+.card p,.muted{color:var(--muted);font-size:13px;line-height:1.65}
+.metric{font-size:29px;font-weight:700;margin:15px 0 4px;color:#35DFFF}
+.unit{font-size:11px;color:var(--muted)}
+.compare{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:15px}
+.compare .big{font-size:55px}
+.flag{font-size:23px}
+.health{
+ border-left:4px solid var(--blue);
+ line-height:1.7;
+ background:linear-gradient(145deg,rgba(25,216,255,.07),#0D1629 60%)
+}
+.health p{color:#c1d0e2}
+.chart-wrap{height:290px;margin-top:15px}
+canvas{width:100%;height:100%}
+.legend{
+ display:flex;
+ gap:20px;
+ flex-wrap:wrap;
+ font-size:12px;
+ color:var(--muted);
+ margin-top:10px
+}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.city-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:11px}
+.city{
+ background:#0A1426;
+ border:1px solid var(--border);
+ border-radius:12px;
+ padding:14px;
+ cursor:pointer;
+ transition:.2s
+}
+.city:hover{
+ border-color:var(--cyan);
+ background:#14243B;
+ transform:translateY(-2px);
+ box-shadow:0 8px 20px rgba(25,216,255,.08)
+}
+.city strong{display:block;margin-bottom:8px;color:#EAF6FF}
+.city .number{font-size:25px;font-weight:800;color:var(--cyan)}
+.city small{display:block;color:var(--muted);margin-top:5px}
+.note{font-size:12px;line-height:1.7;color:#8296af;margin-top:24px}
+#message{font-size:13px;color:var(--cyan);margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}
+th,td{text-align:left;padding:13px 10px;border-bottom:1px solid var(--border)}
+th{color:var(--cyan);font-weight:600}
+td{color:#c4d3e5}
+.table-scroll{overflow-x:auto}
+@media(max-width:600px){
+ .page{padding:23px 15px 45px}
+ .big{font-size:52px}
+}
+</style>
+</head>
+<body>
+<main class="page">
+
+<a class="back" href="climate-hub.html">← Back to Climate Intelligence Hub</a>
+
+<header class="heading">
+ <span class="eyebrow">NEXUS AI / CLIMATE MODULE 04</span>
+ <h1>💨 Air Quality Intelligence</h1>
+ <p>Explore air pollution through two major air quality systems. Compare India's CPCB-style AQI estimate with the US AQI for the same location.</p>
+</header>
+
+<section class="panel">
+ <div class="label">SEARCH CITY / LOCATION</div>
+ <div class="search-row">
+  <input id="cityInput" value="Delhi" placeholder="Enter city name..." aria-label="City name">
+  <button id="searchBtn">Check Air Quality →</button>
+ </div>
+ <div class="quick">
+  <button data-city="Delhi">Delhi</button>
+  <button data-city="Mumbai">Mumbai</button>
+  <button data-city="Bengaluru">Bengaluru</button>
+  <button data-city="Kolkata">Kolkata</button>
+  <button data-city="Ghaziabad">Ghaziabad</button>
+  <button data-city="Chennai">Chennai</button>
+ </div>
+ <div id="message" role="status">Loading air quality data...</div>
+</section>
+
+<h2 class="section-title">🌍 AQI Comparison · <span id="locationName">Delhi</span></h2>
+<section class="compare">
+ <article class="card aqi-card">
+  <div class="label"><span class="flag">🇮🇳</span> INDIA · CPCB AQI SCALE</div>
+  <div class="big" id="indiaAQI">--</div>
+  <span class="pill" id="indiaStatus">Waiting for data</span>
+  <p id="indiaDescription">Estimated using available pollutant measurements and CPCB breakpoints.</p>
+ </article>
+ <article class="card aqi-card">
+  <div class="label"><span class="flag">🇺🇸</span> UNITED STATES · US AQI SCALE</div>
+  <div class="big" id="usAQI">--</div>
+  <span class="pill" id="usStatus">Waiting for data</span>
+  <p id="usDescription">US AQI reading provided by the Open-Meteo air quality service.</p>
+ </article>
+</section>
+
+<section class="panel" style="margin-top:15px">
+ <div class="label">COMPARISON INSIGHT</div>
+ <h3 id="comparisonTitle">Waiting for both readings</h3>
+ <p class="muted" id="comparisonText">Search for a city to compare its air quality indexes.</p>
+</section>
+
+<h2 class="section-title">🧪 Pollutant Measurements</h2>
+<div class="grid">
+ <article class="card"><div class="label">PM2.5 · FINE PARTICLES</div><div class="metric" id="pm25">--</div><div class="unit">µg/m³</div><p>Fine particles that can enter deep into the lungs.</p></article>
+ <article class="card"><div class="label">PM10 · COARSE PARTICLES</div><div class="metric" id="pm10">--</div><div class="unit">µg/m³</div><p>Particles commonly associated with dust and construction.</p></article>
+ <article class="card"><div class="label">NITROGEN DIOXIDE · NO₂</div><div class="metric" id="no2">--</div><div class="unit">µg/m³</div><p>A pollutant commonly associated with traffic and combustion.</p></article>
+ <article class="card"><div class="label">OZONE · O₃</div><div class="metric" id="ozone">--</div><div class="unit">µg/m³</div><p>Ground-level ozone is a component of air pollution.</p></article>
+ <article class="card"><div class="label">SULPHUR DIOXIDE · SO₂</div><div class="metric" id="so2">--</div><div class="unit">µg/m³</div><p>A gas associated with burning sulphur-containing fuels.</p></article>
+ <article class="card"><div class="label">CARBON MONOXIDE · CO</div><div class="metric" id="co">--</div><div class="unit">mg/m³</div><p>A gas produced by incomplete combustion.</p></article>
+</div>
+
+<h2 class="section-title">📈 AQI Trend Comparison</h2>
+<section class="panel">
+ <div class="label">HOURLY MODEL DATA · TWO INDEX SERIES</div>
+ <div class="chart-wrap"><canvas id="chart"></canvas></div>
+ <div class="legend">
+  <span><i class="dot" style="background:#35DFFF"></i>US AQI</span>
+  <span><i class="dot" style="background:#9278FF"></i>CPCB-style hourly estimate</span>
+ </div>
+ <p class="muted">Hourly comparison is indicative. The CPCB-style hourly line is not an official daily CPCB AQI series.</p>
+</section>
+
+<h2 class="section-title">🩺 Health Guidance</h2>
+<div class="grid">
+ <article class="card health">
+  <div class="label">🇮🇳 CPCB-STYLE GUIDANCE</div>
+  <h3 id="indiaHealthTitle">Waiting for data</h3>
+  <p id="indiaHealth">Search for a city to see general guidance.</p>
+ </article>
+ <article class="card health">
+  <div class="label">🇺🇸 US AQI GUIDANCE</div>
+  <h3 id="usHealthTitle">Waiting for data</h3>
+  <p id="usHealth">Search for a city to see general guidance.</p>
+ </article>
+</div>
+
+<h2 class="section-title">🏙️ City Comparison</h2>
+<section class="panel">
+ <p class="muted">Select a city to load its readings in the main dashboard.</p>
+ <div class="city-grid" id="cityGrid">
+  <div class="muted">Loading city data...</div>
+ </div>
+</section>
+
+<h2 class="section-title">📚 Understanding the Two AQI Systems</h2>
+<div class="grid">
+ <article class="card">
+  <div class="flag">🇮🇳</div><h3>Indian CPCB AQI</h3>
+  <p>Good: 0–50<br>Satisfactory: 51–100<br>Moderate: 101–200<br>Poor: 201–300<br>Very Poor: 301–400<br>Severe: 401–500</p>
+ </article>
+ <article class="card">
+  <div class="flag">🇺🇸</div><h3>US AQI</h3>
+  <p>Good: 0–50<br>Moderate: 51–100<br>Unhealthy for Sensitive Groups: 101–150<br>Unhealthy: 151–200<br>Very Unhealthy: 201–300<br>Hazardous: 301–500</p>
+ </article>
+</div>
+
+<h2 class="section-title">📋 Pollutant Sub-index Method</h2>
+<section class="panel">
+ <p class="muted">The CPCB-style estimate uses available pollutant concentrations and the corresponding Indian AQI breakpoint ranges. The overall estimate is the highest available pollutant sub-index.</p>
+ <div class="table-scroll">
+ <table>
+  <thead><tr><th>Pollutant</th><th>Measurement</th><th>Typical averaging period used</th></tr></thead>
+  <tbody>
+   <tr><td>PM2.5</td><td>µg/m³</td><td>24-hour hourly-data average</td></tr>
+   <tr><td>PM10</td><td>µg/m³</td><td>24-hour hourly-data average</td></tr>
+   <tr><td>NO₂</td><td>µg/m³</td><td>Latest hourly value</td></tr>
+   <tr><td>O₃</td><td>µg/m³</td><td>8-hour hourly-data average</td></tr>
+   <tr><td>SO₂</td><td>µg/m³</td><td>Latest hourly value</td></tr>
+   <tr><td>CO</td><td>mg/m³</td><td>8-hour hourly-data average</td></tr>
+  </tbody>
+ </table>
+ </div>
+</section>
+
+<p class="note">
+<strong>Data and accuracy:</strong> US AQI is supplied by Open-Meteo. The Indian value is a CPCB-breakpoint-based estimate calculated from modelled pollutant concentrations; it is not an official CPCB station reading or certified real-time Indian AQI. Official CPCB AQI uses prescribed monitoring and averaging requirements and minimum pollutant data criteria. Values from different AQI systems are not directly interchangeable. Data source: Open-Meteo Air Quality API and Geocoding API.
+</p>
+</main>
+
+<script>
+const GEO_URL="https://geocoding-api.open-meteo.com/v1/search";
+const AIR_URL="https://air-quality-api.open-meteo.com/v1/air-quality";
+const $=id=>document.getElementById(id);
+
+let chartData=null;
+let requestNumber=0;
+
+function number(v){
+ return Number.isFinite(Number(v))?Number(v):null;
+}
+function fmt(v,d=1){
+ return v===null||v===undefined||!Number.isFinite(Number(v))?"--":Number(v).toFixed(d);
+}
+function average(values,end,count){
+ const part=values.slice(Math.max(0,end-count+1),end+1)
+  .map(number).filter(v=>v!==null);
+ return part.length>=Math.min(count,6)
+  ?part.reduce((a,b)=>a+b,0)/part.length:null;
+}
+
+const BREAKPOINTS={
+ pm2_5:[[0,30,0,50],[30,60,50,100],[60,90,100,200],[90,120,200,300],[120,250,300,400],[250,500,400,500]],
+ pm10:[[0,50,0,50],[50,100,50,100],[100,250,100,200],[250,350,200,300],[350,430,300,400],[430,1000,400,500]],
+ nitrogen_dioxide:[[0,40,0,50],[40,80,50,100],[80,180,100,200],[180,280,200,300],[280,400,300,400],[400,1000,400,500]],
+ ozone:[[0,50,0,50],[50,100,50,100],[100,168,100,200],[168,208,200,300],[208,748,300,400],[748,1500,400,500]],
+ sulphur_dioxide:[[0,40,0,50],[40,80,50,100],[80,380,100,200],[380,800,200,300],[800,1600,300,400],[1600,3000,400,500]],
+ carbon_monoxide:[[0,1,0,50],[1,2,50,100],[2,10,100,200],[10,17,200,300],[17,34,300,400],[34,60,400,500]]
+};
+
+function subIndex(value,key){
+ if(value===null||!Number.isFinite(value))return null;
+ const ranges=BREAKPOINTS[key];
+ for(const [lo,hi,ilo,ihi] of ranges){
+  if(value<=hi){
+   return Math.round((ihi-ilo)/(hi-lo)*(value-lo)+ilo);
+  }
+ }
+ return 500;
+}
+function cpcbEstimate(hourly,index){
+ const h=hourly;
+ const pm25=average(h.pm2_5,index,24);
+ const pm10=average(h.pm10,index,24);
+ const ozone=average(h.ozone,index,8);
+ const co=average(h.carbon_monoxide,index,8);
+ const no2=number(h.nitrogen_dioxide?.[index]);
+ const so2=number(h.sulphur_dioxide?.[index]);
+ const vals={
+  pm2_5:subIndex(pm25,"pm2_5"),
+  pm10:subIndex(pm10,"pm10"),
+  ozone:subIndex(ozone,"ozone"),
+  nitrogen_dioxide:subIndex(no2,"nitrogen_dioxide"),
+  sulphur_dioxide:subIndex(so2,"sulphur_dioxide"),
+  carbon_monoxide:subIndex(co===null?null:co/1000,"carbon_monoxide")
+ };
+ const available=Object.values(vals).filter(v=>v!==null);
+ return {aqi:available.length>=3?Math.max(...available):null,parts:vals};
+}
+
+function indiaCategory(v){
+ if(v===null)return ["Unavailable","Not enough pollutant data to estimate an AQI."];
+ if(v<=50)return ["Good","Air quality is considered satisfactory."];
+ if(v<=100)return ["Satisfactory","Air quality has minor effects for sensitive people."];
+ if(v<=200)return ["Moderate","People with lung, asthma or heart conditions may experience discomfort."];
+ if(v<=300)return ["Poor","Prolonged exposure may cause breathing discomfort."];
+ if(v<=400)return ["Very Poor","Prolonged exposure may cause respiratory illness."];
+ return ["Severe","Health effects may occur even during light physical activity."];
+}
+function usCategory(v){
+ if(v===null)return ["Unavailable","No US AQI reading is available."];
+ if(v<=50)return ["Good","Air quality is satisfactory."];
+ if(v<=100)return ["Moderate","Air quality is acceptable for most people."];
+ if(v<=150)return ["Unhealthy for Sensitive Groups","Sensitive individuals may experience health effects."];
+ if(v<=200)return ["Unhealthy","Some people may experience health effects."];
+ if(v<=300)return ["Very Unhealthy","Health alert: risk may increase for everyone."];
+ return ["Hazardous","Health warning: everyone may be affected."];
+}
+function healthIndia(v){
+ if(v===null)return ["Data unavailable","There is not enough data for this estimate."];
+ if(v<=100)return ["Air quality is relatively acceptable","Most people can continue normal activities. Sensitive individuals should pay attention to local conditions."];
+ if(v<=200)return ["Sensitive groups should take care","People with respiratory or heart conditions may consider reducing prolonged outdoor exertion."];
+ if(v<=300)return ["Reduce prolonged outdoor exertion","Consider limiting strenuous outdoor activity and follow local public-health advice."];
+ if(v<=400)return ["Take extra precautions","Avoid strenuous outdoor activity, especially if you are sensitive to air pollution."];
+ return ["Severe pollution level","Avoid strenuous outdoor activity and follow official local health advisories."];
+}
+function healthUS(v){
+ if(v===null)return ["Data unavailable","There is not enough data for this reading."];
+ if(v<=50)return ["Good air quality","Enjoy normal outdoor activities."];
+ if(v<=100)return ["Moderate air quality","Most people can continue normal activities."];
+ if(v<=150)return ["Sensitive groups should take care","Consider reducing prolonged outdoor exertion if you are sensitive."];
+ if(v<=200)return ["Limit outdoor exertion","Reduce prolonged or strenuous outdoor activity."];
+ if(v<=300)return ["Take extra precautions","Reduce outdoor exertion and follow local advice."];
+ return ["Hazardous air quality","Avoid strenuous outdoor activity and follow official health guidance."];
+}
+
+async function geocode(city){
+ const res=await fetch(GEO_URL+"?name="+encodeURIComponent(city)+"&count=1&language=en&format=json");
+ if(!res.ok)throw new Error("Location search is temporarily unavailable.");
+ const data=await res.json();
+ if(!data.results?.length)throw new Error("City not found. Check the spelling.");
+ return data.results[0];
+}
+async function fetchAir(lat,lon){
+ const params=new URLSearchParams({
+  latitude:lat,longitude:lon,
+  current:"us_aqi,pm2_5,pm10,nitrogen_dioxide,ozone,sulphur_dioxide,carbon_monoxide",
+  hourly:"us_aqi,pm2_5,pm10,nitrogen_dioxide,ozone,sulphur_dioxide,carbon_monoxide",
+  past_days:"1",forecast_days:"1",timezone:"auto"
+ });
+ const res=await fetch(AIR_URL+"?"+params);
+ if(!res.ok)throw new Error("Air quality service is temporarily unavailable.");
+ return res.json();
+}
+function closestIndex(times,target){
+ if(!times?.length)return 0;
+ const targetTime=new Date(target||Date.now()).getTime();
+ let best=0,diff=Infinity;
+ times.forEach((t,i)=>{
+  const d=Math.abs(new Date(t).getTime()-targetTime);
+  if(d<diff){diff=d;best=i;}
+ });
+ return best;
+}
+function paintPill(id,color){$(id).style.background=color}
+function colorIndia(v){
+ if(v===null)return "#263752";
+ return v<=50?"#237d5a":v<=100?"#657d32":v<=200?"#99702b":v<=300?"#a94b3d":v<=400?"#754a9a":"#92394d";
+}
+function colorUS(v){
+ if(v===null)return "#263752";
+ return v<=50?"#237d5a":v<=100?"#657d32":v<=150?"#99702b":v<=200?"#a94b3d":v<=300?"#754a9a":"#92394d";
+}
+
+function drawChart(times,usValues,indiaValues){
+ const canvas=$("chart"),ctx=canvas.getContext("2d");
+ const rect=canvas.getBoundingClientRect(),ratio=window.devicePixelRatio||1;
+ canvas.width=rect.width*ratio;canvas.height=rect.height*ratio;
+ ctx.scale(ratio,ratio);
+ const w=rect.width,h=rect.height;
+ ctx.clearRect(0,0,w,h);
+ const valid=[...usValues,...indiaValues].filter(Number.isFinite);
+ if(!valid.length){
+  ctx.fillStyle="#9AABC0";ctx.fillText("Trend data unavailable.",15,30);return;
+ }
+ const max=Math.max(100,...valid)*1.12;
+ const p={l:38,r:12,t:15,b:32},cw=w-p.l-p.r,ch=h-p.t-p.b;
+ ctx.font="11px Arial";
+ for(let i=0;i<=4;i++){
+  const y=p.t+ch*i/4;
+  ctx.strokeStyle="#263752";ctx.beginPath();ctx.moveTo(p.l,y);ctx.lineTo(w-p.r,y);ctx.stroke();
+  ctx.fillStyle="#9AABC0";ctx.fillText(Math.round(max*(1-i/4)),3,y+4);
+ }
+ function line(values,color){
+  const pts=values.map((v,i)=>({v,i})).filter(x=>Number.isFinite(x.v));
+  if(!pts.length)return;
+  ctx.beginPath();
+  pts.forEach((pt,j)=>{
+   const x=p.l+pt.i/Math.max(1,values.length-1)*cw;
+   const y=p.t+ch-(pt.v/max)*ch;
+   if(j===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+  });
+  ctx.strokeStyle=color;ctx.lineWidth=2.5;ctx.stroke();
+ }
+ line(usValues,"#35DFFF");
+ line(indiaValues,"#9278FF");
+ [0,Math.floor((times.length-1)/2),times.length-1].forEach(i=>{
+  if(times[i]){
+   ctx.fillStyle="#9AABC0";
+   ctx.fillText(times[i].slice(11,16),p.l+i/Math.max(1,times.length-1)*cw-14,h-8);
+  }
+ });
+}
+
+function renderData(place,data){
+ const current=data.current||{},hourly=data.hourly||{};
+ const times=hourly.time||[];
+ const idx=closestIndex(times,current.time);
+ const india=cpcbEstimate(hourly,idx);
+ const us=number(current.us_aqi);
+ const [iStatus,iDesc]=indiaCategory(india.aqi);
+ const [uStatus,uDesc]=usCategory(us);
+
+ $("locationName").textContent=[place.name,place.admin1,place.country].filter(Boolean).join(", ");
+ $("indiaAQI").textContent=india.aqi===null?"--":india.aqi;
+ $("indiaStatus").textContent=iStatus;
+ $("indiaDescription").textContent=iDesc;
+ paintPill("indiaStatus",colorIndia(india.aqi));
+
+ $("usAQI").textContent=us===null?"--":Math.round(us);
+ $("usStatus").textContent=uStatus;
+ $("usDescription").textContent=uDesc;
+ paintPill("usStatus",colorUS(us));
+
+ if(india.aqi!==null&&us!==null){
+  $("comparisonTitle").textContent="Difference between the two AQI readings: "+Math.abs(india.aqi-Math.round(us))+" points";
+  $("comparisonText").textContent="CPCB-style estimate: "+india.aqi+" ("+iStatus+"). US AQI: "+Math.round(us)+" ("+uStatus+"). The scales use different breakpoints and categories, so a numerical difference does not mean one reading is incorrect.";
+ }else{
+  $("comparisonTitle").textContent="Comparison is incomplete";
+  $("comparisonText").textContent="Both readings are needed to calculate a comparison.";
+ }
+
+ $("pm25").textContent=fmt(number(current.pm2_5));
+ $("pm10").textContent=fmt(number(current.pm10));
+ $("no2").textContent=fmt(number(current.nitrogen_dioxide));
+ $("ozone").textContent=fmt(number(current.ozone));
+ $("so2").textContent=fmt(number(current.sulphur_dioxide));
+ const co=number(current.carbon_monoxide);
+ $("co").textContent=fmt(co===null?null:co/1000,3);
+
+ const [it,ip]=healthIndia(india.aqi);
+ const [ut,up]=healthUS(us);
+ $("indiaHealthTitle").textContent=it;
+ $("indiaHealth").textContent=ip;
+ $("usHealthTitle").textContent=ut;
+ $("usHealth").textContent=up;
+
+ const usSeries=(hourly.us_aqi||[]).map(number);
+ const indiaSeries=times.map((_,i)=>cpcbEstimate(hourly,i).aqi);
+ chartData={times,usSeries,indiaSeries};
+ drawChart(times,usSeries,indiaSeries);
+
+ $("message").textContent="Data loaded · Provider time: "+(current.time||"not supplied")+" · "+(data.timezone||"local time");
+}
+
+async function loadCity(city){
+ const id=++requestNumber;
+ if(!city?.trim()){$("message").textContent="Please enter a city name.";return;}
+ $("searchBtn").disabled=true;
+ $("message").textContent="Finding location and retrieving pollutant data...";
+ try{
+  const place=await geocode(city.trim());
+  const data=await fetchAir(place.latitude,place.longitude);
+  if(id!==requestNumber)return;
+  renderData(place,data);
+  $("cityInput").value=city.trim();
+ }catch(err){
+  if(id!==requestNumber)return;
+  $("message").textContent=err.message+" Check your internet connection and try again.";
+ }finally{
+  if(id===requestNumber)$("searchBtn").disabled=false;
+ }
+}
+$("searchBtn").addEventListener("click",()=>loadCity($("cityInput").value));
+$("cityInput").addEventListener("keydown",e=>{
+ if(e.key==="Enter")loadCity($("cityInput").value);
+});
+document.querySelectorAll("[data-city]").forEach(btn=>{
+ btn.addEventListener("click",()=>loadCity(btn.dataset.city));
+});
+
+async function loadCityCards(){
+ const cities=["Delhi","Mumbai","Bengaluru","Kolkata"];
+ const grid=$("cityGrid");grid.innerHTML="";
+ for(const city of cities){
+  const card=document.createElement("div");
+  card.className="city";
+  card.innerHTML="<strong>"+city+"</strong><div class='number'>--</div><small>Loading...</small>";
+  card.addEventListener("click",()=>loadCity(city));
+  grid.appendChild(card);
+  try{
+   const place=await geocode(city);
+   const data=await fetchAir(place.latitude,place.longitude);
+   const current=data.current||{};
+   const idx=closestIndex(data.hourly?.time||[],current.time);
+   const inAQI=cpcbEstimate(data.hourly||{},idx).aqi;
+   const us=number(current.us_aqi);
+   card.querySelector(".number").textContent="🇮🇳 "+(inAQI??"--")+" / 🇺🇸 "+(us===null?"--":Math.round(us));
+   card.querySelector("small").textContent="CPCB-style / US AQI · Tap to open";
+  }catch(e){
+   card.querySelector("small").textContent="Data unavailable · Tap to retry";
+  }
+ }
+}
+
+window.addEventListener("resize",()=>{
+ if(chartData)drawChart(chartData.times,chartData.usSeries,chartData.indiaSeries);
+});
+
+loadCity("Delhi");
+loadCityCards();
+</script>
+</body>
+</html>
