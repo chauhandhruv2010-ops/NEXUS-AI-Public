@@ -1453,6 +1453,7 @@ def send_notification_email(recipient, subject, body):
             "Authorization": f"Bearer {RESEND_API_KEY}",
             "Content-Type": "application/json",
             "Accept": "application/json",
+            "User-Agent": "NEXUS-AI/1.0",
         },
         method="POST",
     )
