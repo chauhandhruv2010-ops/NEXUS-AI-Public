@@ -45,7 +45,7 @@ from pydantic import BaseModel, Field, field_validator
 from PIL import Image, ImageFile, UnidentifiedImageError
 from dotenv import load_dotenv
 
-# Phase 1 â€” NEXUS AI Machine Learning Engine
+# Phase 1 Ã¢â‚¬â€ NEXUS AI Machine Learning Engine
 try:
     from ml_engine import (
         get_ml_engine_status,
@@ -138,35 +138,29 @@ GEMINI_TIMEOUT = 45
 GEMINI_MAX_OUTPUT_TOKENS = 1800
 
 
-# Email configuration
+# Email configuration â€” Resend HTTPS API
 
+RESEND_API_KEY = os.getenv("RESEND_API_KEY", "").strip()
+RESEND_FROM_EMAIL = os.getenv(
+    "RESEND_FROM_EMAIL",
+    "NEXUS AI <onboarding@resend.dev>",
+).strip()
+RESEND_API_URL = "https://api.resend.com/emails"
+RESEND_TIMEOUT = 20
+
+# Legacy SMTP settings are retained for compatibility, but email delivery
+# now uses Resend over HTTPS.
 SMTP_HOST = os.getenv("SMTP_HOST", "").strip()
-
 try:
     SMTP_PORT = int(os.getenv("SMTP_PORT", "587"))
 except (TypeError, ValueError):
     SMTP_PORT = 587
-
-SMTP_USERNAME = os.getenv(
-    "SMTP_USERNAME", ""
-).strip()
-
-SMTP_PASSWORD = os.getenv(
-    "SMTP_PASSWORD", ""
-).strip()
-
-SMTP_FROM_EMAIL = os.getenv(
-    "SMTP_FROM_EMAIL", ""
-).strip()
-
-SMTP_FROM_NAME = os.getenv(
-    "SMTP_FROM_NAME", "NEXUS AI"
-).strip()
-
+SMTP_USERNAME = os.getenv("SMTP_USERNAME", "").strip()
+SMTP_PASSWORD = os.getenv("SMTP_PASSWORD", "").strip()
+SMTP_FROM_EMAIL = os.getenv("SMTP_FROM_EMAIL", "").strip()
+SMTP_FROM_NAME = os.getenv("SMTP_FROM_NAME", "NEXUS AI").strip()
 SMTP_USE_TLS = (
-    os.getenv("SMTP_USE_TLS", "true")
-    .strip()
-    .lower()
+    os.getenv("SMTP_USE_TLS", "true").strip().lower()
     in {"true", "1", "yes", "on"}
 )
 
@@ -1002,7 +996,7 @@ def call_gemini(
         )
 
 # ============================================================
-# PHASE 2 — DATA QUALITY AND EVIDENCE ENGINE
+# PHASE 2 â€” DATA QUALITY AND EVIDENCE ENGINE
 # ============================================================
 
 AI_CONTEXT_MAX_SCAN = 500
@@ -1426,80 +1420,77 @@ def get_ai_report_context(
 
 
 # ============================================================
-# EMAIL NOTIFICATION SYSTEM
+# EMAIL NOTIFICATION SYSTEM â€” RESEND HTTPS API
 # ============================================================
 
 def email_notifications_configured():
-    return bool(
-        SMTP_HOST
-        and SMTP_PORT
-        and SMTP_FROM_EMAIL
-    )
+    return bool(RESEND_API_KEY and RESEND_FROM_EMAIL)
 
 
-def send_notification_email(
-    recipient,
-    subject,
-    body,
-):
+def send_notification_email(recipient, subject, body):
     if not email_notifications_configured():
         print(
-            "Email skipped: SMTP is not configured."
+            "Email skipped: Resend is not configured. "
+            "Add RESEND_API_KEY in the environment."
         )
-
         return False
 
-    if (
-        not recipient
-        or not valid_email_address(recipient)
-    ):
-        print(
-            "Email skipped: invalid recipient."
-        )
-
+    if not recipient or not valid_email_address(recipient):
+        print("Email skipped: invalid recipient.")
         return False
 
-    message = EmailMessage()
+    payload = {
+        "from": RESEND_FROM_EMAIL,
+        "to": [recipient],
+        "subject": subject,
+        "text": body,
+    }
 
-    message["Subject"] = subject
-
-    message["From"] = (
-        f"{SMTP_FROM_NAME} <{SMTP_FROM_EMAIL}>"
+    request = Request(
+        RESEND_API_URL,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "Authorization": f"Bearer {RESEND_API_KEY}",
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+        },
+        method="POST",
     )
 
-    message["To"] = recipient
-
-    message.set_content(body)
-
     try:
-        with smtplib.SMTP(
-            SMTP_HOST,
-            SMTP_PORT,
-            timeout=20,
-        ) as server:
+        with urlopen(request, timeout=RESEND_TIMEOUT) as response:
+            raw_response = response.read(1024 * 1024)
 
-            server.ehlo()
+        try:
+            response_data = json.loads(raw_response.decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            response_data = {}
 
-            if SMTP_USE_TLS:
-                server.starttls()
-                server.ehlo()
-
-            if SMTP_USERNAME and SMTP_PASSWORD:
-                server.login(
-                    SMTP_USERNAME,
-                    SMTP_PASSWORD,
-                )
-
-            server.send_message(message)
-
+        email_id = (
+            response_data.get("id")
+            if isinstance(response_data, dict)
+            else None
+        )
+        if email_id:
+            print(f"Email accepted by Resend. Email ID: {email_id}")
+        else:
+            print("Email accepted by Resend.")
         return True
 
-    except Exception as error:
-        print(
-            "Email notification failed:",
-            error,
-        )
+    except HTTPError as error:
+        try:
+            details = error.read(4000).decode("utf-8", errors="replace")
+        except Exception:
+            details = "No error details returned."
+        print("Resend email API error:", error.code, details)
+        return False
 
+    except (URLError, TimeoutError, OSError, ValueError) as error:
+        print("Resend email connection failed:", error)
+        return False
+
+    except Exception as error:
+        print("Unexpected email notification failure:", repr(error))
         return False
 
 
@@ -3360,7 +3351,7 @@ def ai_status():
     }
 
 # ============================================================
-# GEMINI GENERATIVE AI â€” ENVIRONMENTAL ANALYSIS
+# GEMINI GENERATIVE AI Ã¢â‚¬â€ ENVIRONMENTAL ANALYSIS
 # ============================================================
 
 def build_ai_safety_instructions():
@@ -3516,7 +3507,7 @@ to support a reliable conclusion.
     }
 
 # ============================================================
-# PHASE 2 — INTELLIGENT COMPLAINT UNDERSTANDING
+# PHASE 2 â€” INTELLIGENT COMPLAINT UNDERSTANDING
 # ============================================================
 
 @app.post("/api/ai/understand-report")
@@ -3612,7 +3603,7 @@ def ai_understand_report(data: AIComplaintInput):
     }
 
 # ============================================================
-# PHASE 2 — STRUCTURED ENVIRONMENTAL INTELLIGENCE
+# PHASE 2 â€” STRUCTURED ENVIRONMENTAL INTELLIGENCE
 # ============================================================
 
 @app.get("/api/ai/insights/structured")
@@ -3708,7 +3699,7 @@ def ai_structured_insights(
     }
 
 # ============================================================
-# PHASE 1 â€” MACHINE LEARNING INTELLIGENCE
+# PHASE 1 Ã¢â‚¬â€ MACHINE LEARNING INTELLIGENCE
 # ============================================================
 
 
@@ -4003,7 +3994,7 @@ def ml_complete_analysis(
     except Exception as error:
         ml_error_response("complete ML analysis", error)
 
-# Phase 2 — NEXUS AI Generative Intelligence Engine
+# Phase 2 â€” NEXUS AI Generative Intelligence Engine
 try:
     from generative_engine import (
         ENGINE_VERSION as GENERATIVE_ENGINE_VERSION,
@@ -4023,7 +4014,7 @@ except ImportError:
         normalise_insights_result,
     )
 
-# Phase 3 — NEXUS AI Computer Vision Engine
+# Phase 3 â€” NEXUS AI Computer Vision Engine
 try:
     from vision_engine import (
         ENGINE_VERSION as VISION_ENGINE_VERSION,
@@ -4044,7 +4035,7 @@ except ImportError:
     )
 
 # ============================================================
-# COMPUTER VISION â€” GEMINI IMAGE UNDERSTANDING
+# COMPUTER VISION Ã¢â‚¬â€ GEMINI IMAGE UNDERSTANDING
 # ============================================================
 
 @app.get("/api/ai/vision/{report_id}")
@@ -4053,7 +4044,7 @@ def analyse_report_image(
     authenticated: bool = Depends(require_admin),
 ):
     """
-    Phase 3 — Structured environmental computer vision.
+    Phase 3 â€” Structured environmental computer vision.
     Administrator-only. Does not modify report records.
     """
 
@@ -4847,3 +4838,5 @@ def get_road_data(
             "retryable": True,
         },
     )
+
+
