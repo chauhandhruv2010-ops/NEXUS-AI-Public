@@ -90,6 +90,31 @@ body{
 .admin-history-row strong{font-size:13px}
 .admin-history-row p{margin:6px 0 0;color:var(--admin-muted);font-size:12px;line-height:1.6}
 .admin-empty{padding:25px;text-align:center;color:var(--admin-muted);border:1px dashed var(--admin-border);border-radius:12px}
+.admin-ai-result {
+  margin-top: 14px;
+  padding: 16px;
+  border: 1px solid rgba(84,216,237,.3);
+  border-radius: 12px;
+  background: rgba(84,216,237,.05);
+  overflow-wrap: anywhere;
+}
+.admin-ai-result h4 {
+  color: var(--admin-cyan);
+  margin: 0 0 10px;
+}
+.admin-ai-result pre {
+  white-space: pre-wrap;
+  color: var(--admin-text);
+  font: 13px/1.65 inherit;
+}
+.admin-validation-result{margin-top:14px;padding:16px;border:1px solid rgba(167,139,250,.34);border-radius:12px;background:rgba(167,139,250,.055);overflow-wrap:anywhere}
+.admin-validation-result h4{color:var(--admin-violet);margin:0 0 10px}
+.admin-validation-result pre{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--admin-text);font:13px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace}
+.admin-ai-disclaimer {
+  color: var(--admin-amber);
+  font-size: 12px;
+  line-height: 1.6;
+}
 [hidden]{display:none!important}
 @media(max-width:600px){
   .admin-shell{width:calc(100% - 24px);margin-top:30px}
@@ -381,6 +406,29 @@ function renderVerificationQueue(reports) {
       evidenceButton.type = "button";
       evidenceButton.addEventListener("click", () => viewPrivateEvidence(report.id, card));
       card.append(evidenceButton);
+      const aiButton = makeElement(
+  "button",
+  "admin-button",
+  "Analyse with NEXUS AI"
+);
+
+aiButton.type = "button";
+aiButton.addEventListener("click", () => {
+  analyseReportImage(report.id, card, aiButton);
+});
+
+card.append(aiButton);
+
+      const validationButton = makeElement(
+        "button",
+        "admin-button secondary",
+        "Validate Report ↗"
+      );
+      validationButton.type = "button";
+      validationButton.addEventListener("click", () => {
+        validateEnvironmentalReport(report.id, card, validationButton);
+      });
+      card.append(validationButton);
     }
 
     const actions = makeElement("div", "admin-actions");
@@ -517,6 +565,126 @@ async function viewPrivateEvidence(reportId, card) {
   } catch (error) {
     if (/401|403|unauthor|token/i.test(error.message)) lockAdmin();
     setMessage($("adminMessage"), `Evidence could not be opened: ${error.message}`, "error");
+  }
+}
+ 
+async function analyseReportImage(reportId, card, button) {
+  if (!adminUnlocked || !adminToken) {
+    setMessage($("adminMessage"), "Unlock reviewer access first.", "error");
+    return;
+  }
+
+  const oldResult = card.querySelector(".admin-ai-result");
+  if (oldResult) oldResult.remove();
+
+  button.disabled = true;
+  button.textContent = "Analysing image...";
+
+  const resultBox = makeElement("div", "admin-ai-result");
+  resultBox.append(
+    makeElement("h4", "", "NEXUS AI Vision Analysis"),
+    makeElement("p", "admin-muted", "Gemini is examining the submitted image...")
+  );
+  card.append(resultBox);
+
+  try {
+    const data = await apiRequest(
+      `/api/ai/vision/${encodeURIComponent(reportId)}`,
+      {
+        method: "GET",
+        headers: getAdminHeaders()
+      }
+    );
+
+    if (!data.success || !data.analysis) {
+      throw new Error("The AI returned an incomplete analysis.");
+    }
+
+    resultBox.replaceChildren();
+
+    resultBox.append(
+      makeElement("h4", "", "NEXUS AI — Vision Results"),
+      makeElement(
+        "p",
+        "admin-meta",
+        `${data.provider || "AI"} · ${data.model || "Vision model"} · Engine ${data.engine_version || "Unknown"}`
+      ),
+      makeElement("pre", "", JSON.stringify(data.analysis, null, 2))
+    );
+
+    if (data.disclaimer) {
+      resultBox.append(
+        makeElement("p", "admin-ai-disclaimer", data.disclaimer)
+      );
+    }
+
+    resultBox.append(
+      makeElement(
+        "p",
+        "admin-meta",
+        "Human review required · Database not modified"
+      )
+    );
+
+  } catch (error) {
+    resultBox.replaceChildren(
+      makeElement("h4", "", "AI Analysis Failed"),
+      makeElement("p", "admin-ai-disclaimer", error.message)
+    );
+
+    if (/401|403|unauthor|token/i.test(error.message)) {
+      lockAdmin();
+    }
+  } finally {
+    button.disabled = false;
+    button.textContent = "Analyse with NEXUS AI";
+  }
+}
+
+
+async function validateEnvironmentalReport(reportId, card, button) {
+  if (!adminUnlocked || !adminToken) {
+    setMessage($("adminMessage"), "Unlock reviewer access first.", "error");
+    return;
+  }
+
+  const oldResult = card.querySelector(".admin-validation-result");
+  if (oldResult) oldResult.remove();
+
+  button.disabled = true;
+  button.textContent = "Validating report...";
+  const resultBox = makeElement("div", "admin-validation-result");
+  resultBox.append(
+    makeElement("h4", "", "NEXUS AI — Intelligent Report Validation"),
+    makeElement("p", "admin-muted", "Checking category, description and image evidence...")
+  );
+  card.append(resultBox);
+
+  try {
+    const data = await apiRequest(
+      `/api/ai/validate/${encodeURIComponent(reportId)}`,
+      {method: "GET", headers: getAdminHeaders()}
+    );
+
+    if (!data || data.success === false) {
+      throw new Error(data?.detail || "Validation returned an incomplete result.");
+    }
+
+    resultBox.replaceChildren(
+      makeElement("h4", "", "NEXUS AI — Validation Results"),
+      makeElement("p", "admin-meta", `Report #${reportId} · Engine ${data.engine_version || "available"}`),
+      makeElement("pre", "", JSON.stringify(data, null, 2)),
+      makeElement("p", "admin-ai-disclaimer", "Decision support only. Review the original submission and evidence before changing its status. The validation process does not modify report records.")
+    );
+  } catch (error) {
+    resultBox.replaceChildren(
+      makeElement("h4", "", "Report Validation Unavailable"),
+      makeElement("p", "admin-ai-disclaimer", error.message)
+    );
+    if (/401|403|unauthor|token/i.test(error.message)) lockAdmin();
+  } finally {
+    button.disabled = false;
+    button.textContent = "Validate Report ↗";
   }
 }
 

@@ -1,5 +1,5 @@
 """
-NEXUS AI — Computer Vision Engine
+NEXUS AI â€” Computer Vision Engine
 Phase 3 | Structured Environmental Image Intelligence
 
 Responsibilities:
@@ -391,6 +391,11 @@ REQUIRED JSON STRUCTURE:
 
   "selected_category_match": "uncertain",
 
+  "description_alignment": {{
+    "status": "consistent",
+    "reason": "Briefly explain whether the user description is supported, contradicted, or cannot be assessed from visible evidence."
+  }},
+
   "image_quality": {{
     "clarity": "uncertain",
     "limitations": []
@@ -419,6 +424,15 @@ selected_category_match:
 - match
 - mismatch
 - uncertain
+
+description_alignment.status:
+- consistent
+- inconsistent
+- insufficient_information
+
+Only mark description_alignment as inconsistent when the visible image clearly contradicts
+a concrete claim in the description. If the description is absent, vague, or cannot be
+checked from the image, use insufficient_information.
 
 image_quality.clarity:
 - low
@@ -602,6 +616,13 @@ def normalise_vision_result(
         data.get("suggested_issue")
     )
 
+    description_alignment = data.get("description_alignment", {})
+    if not isinstance(description_alignment, dict):
+        description_alignment = {}
+    alignment_status = description_alignment.get("status", "insufficient_information")
+    if alignment_status not in {"consistent", "inconsistent", "insufficient_information"}:
+        alignment_status = "insufficient_information"
+
     return {
         "summary": _clean_text(
             data.get("summary"),
@@ -619,6 +640,11 @@ def normalise_vision_result(
         "suggested_issue": suggested_issue,
 
         "selected_category_match": selected_match,
+
+        "description_alignment": {
+            "status": alignment_status,
+            "reason": _clean_text(description_alignment.get("reason"), 700),
+        },
 
         "image_quality": {
             "clarity": clarity,

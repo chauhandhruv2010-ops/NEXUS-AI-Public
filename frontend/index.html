@@ -506,6 +506,31 @@ html.nexus-intro-skip #nexusIntro {display:none!important}
     </div>
 </section>
 
+
+<!-- ENVIRONMENTAL RISK OUTLOOK — PHASE 4 -->
+<section class="phase2-section" id="environmentalRiskOutlook" style="margin-top:34px">
+  <div class="section-heading">
+    <div>
+      <span class="eyebrow">NEXUS AI · ENVIRONMENTAL INTELLIGENCE</span>
+      <h2>Environmental Risk Outlook</h2>
+      <p>Screening signals that combine forecast conditions with reviewed community reports.</p>
+    </div>
+    <span id="riskEngineStatus" class="connection-indicator">CHECKING ENGINE...</span>
+  </div>
+  <div class="phase2-panel" style="border:1px solid rgba(25,216,255,.22);background:linear-gradient(145deg,rgba(13,22,41,.98),rgba(10,15,31,.96));">
+    <p class="phase2-muted">Enter coordinates for the area you want to examine. Use decimal degrees (for example, latitude 28.6139 and longitude 77.2090 for central New Delhi).</p>
+    <div class="risk-input-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:18px 0">
+      <label class="phase2-field">LATITUDE<input id="riskLatitude" class="admin-input" type="number" min="-90" max="90" step="any" placeholder="e.g. 28.6139"></label>
+      <label class="phase2-field">LONGITUDE<input id="riskLongitude" class="admin-input" type="number" min="-180" max="180" step="any" placeholder="e.g. 77.2090"></label>
+      <label class="phase2-field">SEARCH RADIUS (KM)<input id="riskRadius" class="admin-input" type="number" min="0.5" max="50" step="0.5" value="5"></label>
+    </div>
+    <div class="phase2-toolbar"><button type="button" class="phase2-button" id="runRiskOutlook">Generate Risk Outlook ↗</button></div>
+    <p id="riskOutlookMessage" class="phase2-message" role="status" aria-live="polite">Enter coordinates to generate a local outlook.</p>
+    <div id="riskOutlookResult" class="admin-ai-result" hidden></div>
+    <p class="phase2-note">Important: Risk scores are heuristic screening indicators, not calibrated probabilities, confirmed forecasts or official warnings. Results depend on available forecast data and reviewed/verified community reports.</p>
+  </div>
+</section>
+
 <!-- ADMIN VERIFICATION -->
 <section class="phase2-section" id="adminPanel">
     <div class="section-heading">
@@ -2632,6 +2657,77 @@ if (!document.documentElement.classList.contains("nexus-intro-skip")) {
     }, 15600);
 
 }
+</script>
+
+
+<script>
+/* NEXUS AI — Environmental Risk Outlook frontend integration */
+(() => {
+  const byId = id => document.getElementById(id);
+  const statusEl = byId("riskEngineStatus");
+  const messageEl = byId("riskOutlookMessage");
+  const resultEl = byId("riskOutlookResult");
+  if (!statusEl || !messageEl || !resultEl) return;
+
+  async function checkIntelligenceStatus() {
+    try {
+      const response = await fetch(`${API}/api/ai/intelligence/status`);
+      if (!response.ok) throw new Error(`Status ${response.status}`);
+      const data = await response.json();
+      const prediction = data.prediction_engine || data.environmental_risk_engine || {};
+      statusEl.textContent = prediction.available === false ? "ENGINE LIMITED" : "INTELLIGENCE ENGINE ONLINE";
+    } catch (error) {
+      statusEl.textContent = "ENGINE STATUS UNAVAILABLE";
+    }
+  }
+
+  byId("runRiskOutlook").addEventListener("click", async () => {
+    const latitude = Number(byId("riskLatitude").value);
+    const longitude = Number(byId("riskLongitude").value);
+    const radius = Number(byId("riskRadius").value || 5);
+    if (!byId("riskLatitude").value || !byId("riskLongitude").value || !Number.isFinite(latitude) || !Number.isFinite(longitude) || latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180 || !Number.isFinite(radius) || radius < .5 || radius > 50) {
+      messageEl.textContent = "Enter valid latitude, longitude and a radius between 0.5 and 50 km.";
+      return;
+    }
+
+    const button = byId("runRiskOutlook");
+    button.disabled = true;
+    button.textContent = "Analysing local signals...";
+    messageEl.textContent = "Combining forecast information with reviewed community reports. This may take a moment.";
+    resultEl.hidden = false;
+    resultEl.textContent = "Preparing environmental risk outlook...";
+
+    try {
+      const params = new URLSearchParams({latitude: String(latitude), longitude: String(longitude), radius_km: String(radius)});
+      const response = await fetch(`${API}/api/ai/predict/environmental-risk?${params.toString()}`);
+      let data;
+      try { data = await response.json(); } catch (_) { data = {}; }
+      if (!response.ok) throw new Error(data.detail || `Request failed (${response.status})`);
+      resultEl.replaceChildren();
+      const heading = document.createElement("h3");
+      heading.textContent = "Environmental Risk Outlook Results";
+      const metadata = document.createElement("p");
+      metadata.className = "phase2-muted";
+      metadata.textContent = `Prediction engine ${data.prediction_engine_version || "—"} · ${data.reports_analysed ?? "—"} reviewed/verified reports analysed`;
+      const pre = document.createElement("pre");
+      pre.style.cssText = "white-space:pre-wrap;overflow-wrap:anywhere;color:#e8eefc;font:13px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace;";
+      pre.textContent = JSON.stringify(data, null, 2);
+      const disclaimer = document.createElement("p");
+      disclaimer.className = "phase2-note";
+      disclaimer.textContent = data.disclaimer || "Heuristic screening only — not a calibrated probability or official warning. Human assessment remains necessary.";
+      resultEl.append(heading, metadata, pre, disclaimer);
+      messageEl.textContent = "Risk outlook generated. Interpret the evidence and limitations before drawing conclusions.";
+    } catch (error) {
+      resultEl.hidden = true;
+      messageEl.textContent = `Could not generate the risk outlook: ${error.message}`;
+    } finally {
+      button.disabled = false;
+      button.textContent = "Generate Risk Outlook ↗";
+    }
+  });
+
+  checkIntelligenceStatus();
+})();
 </script>
 
 </body>

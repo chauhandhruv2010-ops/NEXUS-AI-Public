@@ -45,7 +45,7 @@ from pydantic import BaseModel, Field, field_validator
 from PIL import Image, ImageFile, UnidentifiedImageError
 from dotenv import load_dotenv
 
-# Phase 1 Ã¢â‚¬â€ NEXUS AI Machine Learning Engine
+# Phase 1 ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â NEXUS AI Machine Learning Engine
 try:
     from ml_engine import (
         get_ml_engine_status,
@@ -72,6 +72,15 @@ except ImportError:
     )
 
 
+# Phase 3.1 Ã¢â‚¬â€ Intelligent report validation and environmental risk outlook
+try:
+    from validation_engine import build_validation_result, ENGINE_VERSION as VALIDATION_ENGINE_VERSION
+    from prediction_engine import build_risk_outlook, ENGINE_VERSION as PREDICTION_ENGINE_VERSION
+except ImportError:
+    from backend.validation_engine import build_validation_result, ENGINE_VERSION as VALIDATION_ENGINE_VERSION
+    from backend.prediction_engine import build_risk_outlook, ENGINE_VERSION as PREDICTION_ENGINE_VERSION
+
+
 load_dotenv(dotenv_path=__file__.replace("main.py", ".env"))
 
 
@@ -79,7 +88,7 @@ load_dotenv(dotenv_path=__file__.replace("main.py", ".env"))
 # CONFIGURATION
 # ============================================================
 
-APP_VERSION = "11.1.0"
+APP_VERSION = "11.2.0"
 
 _raw_database_url = os.getenv("DATABASE_URL", "").strip()
 
@@ -138,7 +147,7 @@ GEMINI_TIMEOUT = 45
 GEMINI_MAX_OUTPUT_TOKENS = 1800
 
 
-# Email configuration â€” Resend HTTPS API
+# Email configuration ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Resend HTTPS API
 
 RESEND_API_KEY = os.getenv("RESEND_API_KEY", "").strip()
 RESEND_FROM_EMAIL = os.getenv(
@@ -235,6 +244,7 @@ LAST_GEOCODE_TIME = 0.0
 
 CLIMATE_LOCK = threading.Lock()
 CLIMATE_LAST_REQUEST = 0.0
+CLIMATE_COOLDOWN_UNTIL = 0.0
 
 Image.MAX_IMAGE_PIXELS = MAX_IMAGE_PIXELS
 ImageFile.LOAD_TRUNCATED_IMAGES = False
@@ -996,7 +1006,7 @@ def call_gemini(
         )
 
 # ============================================================
-# PHASE 2 â€” DATA QUALITY AND EVIDENCE ENGINE
+# PHASE 2 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â DATA QUALITY AND EVIDENCE ENGINE
 # ============================================================
 
 AI_CONTEXT_MAX_SCAN = 500
@@ -1420,18 +1430,38 @@ def get_ai_report_context(
 
 
 # ============================================================
-# EMAIL NOTIFICATION SYSTEM â€” RESEND HTTPS API
+# EMAIL NOTIFICATION SYSTEM - GMAIL SMTP
 # ============================================================
 
+EMAIL_NOTIFICATIONS_ENABLED = (
+    os.getenv("EMAIL_NOTIFICATIONS_ENABLED", "false")
+    .strip()
+    .lower()
+    == "true"
+)
+
+
 def email_notifications_configured():
-    return bool(RESEND_API_KEY and RESEND_FROM_EMAIL)
+    return bool(
+        EMAIL_NOTIFICATIONS_ENABLED
+        and SMTP_HOST
+        and SMTP_PORT
+        and SMTP_USERNAME
+        and SMTP_PASSWORD
+        and SMTP_FROM_EMAIL
+    )
 
 
 def send_notification_email(recipient, subject, body):
+    """
+    Send an email through Gmail SMTP.
+    Email failures must never interrupt report operations.
+    """
+
     if not email_notifications_configured():
         print(
-            "Email skipped: Resend is not configured. "
-            "Add RESEND_API_KEY in the environment."
+            "Email skipped: Gmail SMTP is not fully configured "
+            "or notifications are disabled."
         )
         return False
 
@@ -1439,59 +1469,42 @@ def send_notification_email(recipient, subject, body):
         print("Email skipped: invalid recipient.")
         return False
 
-    payload = {
-        "from": RESEND_FROM_EMAIL,
-        "to": [recipient],
-        "subject": subject,
-        "text": body,
-    }
-
-    request = Request(
-        RESEND_API_URL,
-        data=json.dumps(payload).encode("utf-8"),
-        headers={
-            "Authorization": f"Bearer {RESEND_API_KEY}",
-            "Content-Type": "application/json",
-            "Accept": "application/json",
-            "User-Agent": "NEXUS-AI/1.0",
-        },
-        method="POST",
-    )
-
     try:
-        with urlopen(request, timeout=RESEND_TIMEOUT) as response:
-            raw_response = response.read(1024 * 1024)
-
-        try:
-            response_data = json.loads(raw_response.decode("utf-8"))
-        except (UnicodeDecodeError, json.JSONDecodeError):
-            response_data = {}
-
-        email_id = (
-            response_data.get("id")
-            if isinstance(response_data, dict)
-            else None
+        message = EmailMessage()
+        message["Subject"] = subject
+        message["From"] = (
+            f"{SMTP_FROM_NAME} <{SMTP_FROM_EMAIL}>"
         )
-        if email_id:
-            print(f"Email accepted by Resend. Email ID: {email_id}")
-        else:
-            print("Email accepted by Resend.")
+        message["To"] = recipient
+        message.set_content(body)
+
+        with smtplib.SMTP(
+            SMTP_HOST,
+            SMTP_PORT,
+            timeout=25
+        ) as server:
+
+            server.ehlo()
+
+            if SMTP_USE_TLS:
+                server.starttls()
+                server.ehlo()
+
+            server.login(
+                SMTP_USERNAME,
+                SMTP_PASSWORD
+            )
+
+            server.send_message(message)
+
+        print("Email sent successfully through Gmail SMTP.")
         return True
 
-    except HTTPError as error:
-        try:
-            details = error.read(4000).decode("utf-8", errors="replace")
-        except Exception:
-            details = "No error details returned."
-        print("Resend email API error:", error.code, details)
-        return False
-
-    except (URLError, TimeoutError, OSError, ValueError) as error:
-        print("Resend email connection failed:", error)
-        return False
-
     except Exception as error:
-        print("Unexpected email notification failure:", repr(error))
+        print(
+            "Gmail SMTP email failed: "
+            f"{type(error).__name__}: {error}"
+        )
         return False
 
 
@@ -1499,7 +1512,7 @@ def send_submission_confirmation(
     recipient,
     report_id,
     issue,
-    location,
+    location
 ):
     body = f"""
 Hello,
@@ -1519,9 +1532,9 @@ Community-powered Environmental Intelligence
 This is an automated notification. Please do not reply.
 """.strip()
 
-    send_notification_email(
+    return send_notification_email(
         recipient,
-        f"NEXUS AI â€” Report #{report_id} received",
+        f"NEXUS AI - Report #{report_id} received",
         body,
     )
 
@@ -1532,7 +1545,7 @@ def send_status_update_notification(
     issue,
     location,
     new_status,
-    note="",
+    note=""
 ):
     body = f"""
 Hello,
@@ -1553,11 +1566,16 @@ Community-powered Environmental Intelligence
 This is an automated notification. Please do not reply.
 """.strip()
 
-    send_notification_email(
+    return send_notification_email(
         recipient,
-        f"NEXUS AI â€” Report #{report_id} status updated",
+        f"NEXUS AI - Report #{report_id} status updated",
         body,
     )
+
+
+# ============================================================
+# END OF EMAIL NOTIFICATION SYSTEM
+# ============================================================
 
 
 # ============================================================
@@ -3352,7 +3370,7 @@ def ai_status():
     }
 
 # ============================================================
-# GEMINI GENERATIVE AI Ã¢â‚¬â€ ENVIRONMENTAL ANALYSIS
+# GEMINI GENERATIVE AI ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ENVIRONMENTAL ANALYSIS
 # ============================================================
 
 def build_ai_safety_instructions():
@@ -3508,7 +3526,7 @@ to support a reliable conclusion.
     }
 
 # ============================================================
-# PHASE 2 â€” INTELLIGENT COMPLAINT UNDERSTANDING
+# PHASE 2 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â INTELLIGENT COMPLAINT UNDERSTANDING
 # ============================================================
 
 @app.post("/api/ai/understand-report")
@@ -3604,7 +3622,7 @@ def ai_understand_report(data: AIComplaintInput):
     }
 
 # ============================================================
-# PHASE 2 â€” STRUCTURED ENVIRONMENTAL INTELLIGENCE
+# PHASE 2 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â STRUCTURED ENVIRONMENTAL INTELLIGENCE
 # ============================================================
 
 @app.get("/api/ai/insights/structured")
@@ -3700,7 +3718,7 @@ def ai_structured_insights(
     }
 
 # ============================================================
-# PHASE 1 Ã¢â‚¬â€ MACHINE LEARNING INTELLIGENCE
+# PHASE 1 ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â MACHINE LEARNING INTELLIGENCE
 # ============================================================
 
 
@@ -3995,7 +4013,7 @@ def ml_complete_analysis(
     except Exception as error:
         ml_error_response("complete ML analysis", error)
 
-# Phase 2 â€” NEXUS AI Generative Intelligence Engine
+# Phase 2 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â NEXUS AI Generative Intelligence Engine
 try:
     from generative_engine import (
         ENGINE_VERSION as GENERATIVE_ENGINE_VERSION,
@@ -4015,7 +4033,7 @@ except ImportError:
         normalise_insights_result,
     )
 
-# Phase 3 â€” NEXUS AI Computer Vision Engine
+# Phase 3 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â NEXUS AI Computer Vision Engine
 try:
     from vision_engine import (
         ENGINE_VERSION as VISION_ENGINE_VERSION,
@@ -4036,7 +4054,7 @@ except ImportError:
     )
 
 # ============================================================
-# COMPUTER VISION Ã¢â‚¬â€ GEMINI IMAGE UNDERSTANDING
+# COMPUTER VISION ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â GEMINI IMAGE UNDERSTANDING
 # ============================================================
 
 @app.get("/api/ai/vision/{report_id}")
@@ -4045,7 +4063,7 @@ def analyse_report_image(
     authenticated: bool = Depends(require_admin),
 ):
     """
-    Phase 3 â€” Structured environmental computer vision.
+    Phase 3 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Structured environmental computer vision.
     Administrator-only. Does not modify report records.
     """
 
@@ -4157,6 +4175,84 @@ def analyse_report_image(
         ) from error
 
 # ============================================================
+# PHASE 3.1 Ã¢â‚¬â€ INTELLIGENT REPORT VALIDATION
+# ============================================================
+
+@app.get("/api/ai/validate/{report_id}")
+def validate_environmental_report(
+    report_id: int,
+    authenticated: bool = Depends(require_admin),
+):
+    """Run image-grounded report validation for an administrator."""
+    with get_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """SELECT id, issue, location, description, latitude, longitude,
+                          image_path, review_status, submitted_at
+                   FROM reports WHERE id = %s""",
+                (report_id,),
+            )
+            report = cur.fetchone()
+    if not report:
+        raise HTTPException(404, "Report not found")
+    if not report.get("image_path"):
+        raise HTTPException(422, "Report validation requires uploaded image evidence")
+
+    # Reuse the existing authenticated Gemini Vision pipeline; no second image upload.
+    vision_result = analyse_report_image(report_id, authenticated)
+    result = build_validation_result(dict(report), vision_result)
+    result["vision_analysis"] = vision_result.get("analysis", {})
+    return result
+
+
+# ============================================================
+# PHASE 4 Ã¢â‚¬â€ ENVIRONMENTAL RISK OUTLOOK / PREDICTION
+# ============================================================
+
+@app.get("/api/ai/predict/environmental-risk")
+def predict_environmental_risk(
+    latitude: float = Query(..., ge=-90, le=90),
+    longitude: float = Query(..., ge=-180, le=180),
+    radius_km: float = Query(5.0, ge=0.5, le=50.0),
+    limit: int = Query(5000, ge=1, le=10000),
+):
+    """Estimate local environmental risk signals using forecast + report history."""
+    validate_coordinates(latitude, longitude)
+    try:
+        forecast_result = climate_forecast(latitude, longitude)
+        records = get_ml_report_dataset(limit=limit, reviewed_only=True)
+        result = build_risk_outlook(
+            reports=records,
+            latitude=latitude,
+            longitude=longitude,
+            forecast=forecast_result,
+            radius_km=radius_km,
+        )
+        result["reports_analysed"] = len(records)
+        result["prediction_engine_version"] = PREDICTION_ENGINE_VERSION
+        return result
+    except HTTPException:
+        raise
+    except Exception as error:
+        print("NEXUS environmental risk outlook failed:", repr(error))
+        raise HTTPException(500, "Environmental risk outlook could not be generated") from error
+
+
+@app.get("/api/ai/intelligence/status")
+def ai_intelligence_status():
+    """Expose the availability and limits of the integrated intelligence engines."""
+    return {
+        "success": True,
+        "validation_engine": {"available": True, "version": VALIDATION_ENGINE_VERSION, "admin_only": True},
+        "risk_prediction_engine": {"available": True, "version": PREDICTION_ENGINE_VERSION,
+                                   "inputs": ["Open-Meteo forecast", "community report history", "geographic proximity"],
+                                   "output_type": "heuristic risk outlook; not calibrated probability"},
+        "human_review_required": True,
+        "official_disaster_warning": False,
+    }
+
+
+# ============================================================
 # CLIMATE CACHE HELPERS
 # ============================================================
 
@@ -4188,7 +4284,7 @@ def read_climate_cache(cache_key, allow_stale=False):
                         SELECT payload, updated_at
                         FROM climate_data_cache
                         WHERE cache_key = %s
-                          AND updated_at > NOW() - INTERVAL '30 minutes'
+                          AND updated_at > NOW() - INTERVAL '60 minutes'
                         """,
                         (cache_key,),
                     )
@@ -4313,16 +4409,20 @@ def climate_forecast(
         le=180,
     ),
 ):
-    validate_coordinates(
-        latitude,
-        longitude,
-    )
+    """
+    Return forecast data with database caching, request coalescing,
+    and a short provider cooldown after rate limiting.
+    """
+    global CLIMATE_LAST_REQUEST, CLIMATE_COOLDOWN_UNTIL
+
+    validate_coordinates(latitude, longitude)
 
     cache_key = climate_cache_key(
         latitude,
         longitude,
     )
 
+    # Fast path: use a recent database cache entry.
     fresh_cache = read_climate_cache(
         cache_key,
         allow_stale=False,
@@ -4367,58 +4467,86 @@ def climate_forecast(
     })
 
     last_error = None
+    provider_data = None
 
-    for attempt in range(2):
-        try:
-            data = fetch_climate_provider(
-                params
-            )
+    # Only one worker in this process may refresh climate data at a time.
+    # Recheck the database cache after acquiring the lock so concurrent
+    # requests for the same coordinates reuse the first worker's result.
+    with CLIMATE_LOCK:
+        fresh_cache = read_climate_cache(
+            cache_key,
+            allow_stale=False,
+        )
 
+        if fresh_cache:
+            return {
+                "provider": "Open-Meteo",
+                "source": "cache",
+                "cache_updated_at": (
+                    fresh_cache["updated_at"].isoformat()
+                ),
+                "data": fresh_cache["payload"],
+                "note": (
+                    "Cached forecast data. Forecasts may change "
+                    "as the provider updates its model."
+                ),
+            }
+
+        now = time.monotonic()
+
+        if now < CLIMATE_COOLDOWN_UNTIL:
+            last_error = "Provider cooldown active after HTTP 429"
+        else:
+            try:
+                CLIMATE_LAST_REQUEST = now
+                provider_data = fetch_climate_provider(params)
+
+            except HTTPError as error:
+                last_error = f"HTTP {error.code}"
+
+                print(
+                    "Climate provider HTTP error:",
+                    error.code,
+                )
+
+                if error.code == 429:
+                    # Avoid repeatedly hitting a rate-limited provider.
+                    # The next request can use cache or retry after cooldown.
+                    CLIMATE_COOLDOWN_UNTIL = (
+                        time.monotonic() + 60.0
+                    )
+
+            except (
+                URLError,
+                TimeoutError,
+                ValueError,
+                OSError,
+            ) as error:
+                last_error = str(error)
+
+                print(
+                    "Climate provider error:",
+                    error,
+                )
+
+        if provider_data is not None:
             save_climate_cache(
                 cache_key,
-                data,
+                provider_data,
             )
 
             return {
                 "provider": "Open-Meteo",
                 "source": "live",
-                "data": data,
+                "data": provider_data,
                 "note": (
                     "Forecast-based screening information. "
                     "Not an official warning or local sensor measurement."
                 ),
             }
 
-        except HTTPError as error:
-            last_error = (
-                f"HTTP {error.code}"
-            )
-
-            print(
-                "Climate provider HTTP error:",
-                error.code,
-            )
-
-            if error.code == 429:
-                break
-
-        except (
-            URLError,
-            TimeoutError,
-            ValueError,
-            OSError,
-        ) as error:
-
-            last_error = str(error)
-
-            print(
-                "Climate provider error:",
-                error,
-            )
-
-        if attempt == 0:
-            time.sleep(1.2)
-
+    # If the provider is unavailable or rate-limited, use previously
+    # stored data with an explicit stale-data label.
     stale_cache = read_climate_cache(
         cache_key,
         allow_stale=True,
@@ -4436,7 +4564,8 @@ def climate_forecast(
             "note": (
                 "The live climate provider was unavailable. "
                 "Showing previously cached forecast data. "
-                "This data may be outdated."
+                "This data may be outdated and should not be "
+                "treated as an official warning."
             ),
         }
 
@@ -4449,9 +4578,11 @@ def climate_forecast(
         503,
         {
             "detail": (
-                "Climate data provider is temporarily unavailable"
+                "Climate data provider is temporarily unavailable. "
+                "Please retry later."
             ),
             "provider": "Open-Meteo",
+            "provider_error": last_error,
             "retryable": True,
         },
     )
@@ -4839,5 +4970,7 @@ def get_road_data(
             "retryable": True,
         },
     )
+
+
 
 
